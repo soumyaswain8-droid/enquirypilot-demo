@@ -1,0 +1,1031 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EnquiryPilot — CustomPrintz Command Center</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%2314503A'/%3E%3Ctext x='50' y='68' font-size='54' font-family='Georgia,serif' font-weight='700' fill='%23E8851E' text-anchor='middle'%3EE%3C/text%3E%3C/svg%3E">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>tailwind.config={theme:{extend:{colors:{
+  brand:'#14503A','brand-bright':'#1C7A55',accent:'#E8851E','accent-dark':'#C96910',
+  paper:'#FBF6EC',card:'#FFFDF8',ink:'#2A1B06',muted:'#5E5443',alert:'#B23A2E',
+  olive:'#7A8C3F',wa:'#25D366','wa-dark':'#075E54'
+}}}}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=Hanken+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#FBF6EC;--card:#FFFDF8;--forest:#14503A;--forest-bright:#1C7A55;
+    --marigold:#E8851E;--marigold-dark:#C96910;--ink:#2A1B06;--muted:#5E5443;
+    --alert:#B23A2E;--olive:#7A8C3F;--line:#E6D9C2;--warm:#F4EADA;
+  }
+  *{font-family:'Hanken Grotesk',system-ui,sans-serif}
+  body{background:var(--paper);color:var(--ink);
+    background-image:radial-gradient(var(--line) 0.6px,transparent 0.6px);background-size:22px 22px}
+  h1,h2,h3,h4,.font-display{font-family:'Fraunces',Georgia,serif}
+
+  /* ── Workshop Ledger reskin — scoped to app chrome, dashboard, leads, email, calls, modals (NOT WhatsApp) ── */
+  :is(#tab-dashboard,#tab-leads,#tab-email,#tab-calls) .bg-white,.modal-card{background:var(--card);border-color:var(--line)}
+  :is(#tab-dashboard,#tab-leads,#tab-email,#tab-calls) .bg-gray-50,.modal-card .bg-gray-50,.modal-card thead{background:var(--warm)}
+  :is(#tab-dashboard,#tab-leads,#tab-email,#tab-calls) .border,
+  :is(#tab-dashboard,#tab-leads,#tab-email,#tab-calls) .border-b,
+  :is(#tab-dashboard,#tab-leads,#tab-email,#tab-calls) .border-t{border-color:var(--line)}
+  :is(#tab-dashboard,#tab-leads) .text-gray-800,
+  :is(#tab-dashboard,#tab-leads) .text-gray-900,
+  :is(#tab-dashboard,#tab-leads) .text-gray-700{color:var(--ink)}
+  :is(#tab-dashboard,#tab-leads) .text-gray-500,
+  :is(#tab-dashboard,#tab-leads) .text-gray-600,
+  :is(#tab-dashboard,#tab-leads) .text-gray-400{color:var(--muted)}
+  /* Fraunces for dashboard hero figures + section titles */
+  #tab-dashboard .text-2xl,#tab-dashboard .text-xl,.modal-card h2{font-family:'Fraunces',Georgia,serif;font-weight:600;letter-spacing:-.01em}
+  #tab-dashboard h3,#tab-leads h3,#tab-email h3,#tab-calls h3{font-family:'Fraunces',Georgia,serif;font-weight:600}
+  /* Recolor the generic accent utilities → ledger palette (applies app-wide incl. chat tags, which reads as brand marigold) */
+  .text-amber-600,.text-amber-500,.text-amber-700{color:var(--marigold-dark)!important}
+  .bg-amber-500{background:var(--marigold)!important}
+  .bg-amber-50{background:var(--warm)!important}
+  .bg-amber-100{background:#F3E2C4!important}
+  .border-amber-200,.border-amber-400,.border-amber-300{border-color:#E7C489!important}
+  .hover\:bg-amber-100:hover{background:#F0DCB8!important}
+  .hover\:bg-amber-600:hover{background:var(--marigold-dark)!important}
+  /* Dashboard stat number semantic recolor → warm system (green≈good via forest, red≈alert) */
+  #tab-dashboard .text-blue-500,#tab-dashboard .text-blue-600{color:var(--forest-bright)!important}
+  #tab-dashboard .text-green-500,#tab-dashboard .text-green-600,#tab-dashboard .text-emerald-600{color:var(--forest)!important}
+  #tab-dashboard .text-amber-500{color:var(--marigold)!important}
+  #tab-dashboard .text-purple-600{color:var(--olive)!important}
+  #tab-dashboard .text-red-500,#tab-dashboard .text-red-400{color:var(--alert)!important}
+  #tab-dashboard .bg-green-50{background:#EEF3E4!important}
+  #tab-dashboard .bg-blue-50{background:#E9EFE9!important}
+  #tab-dashboard .bg-amber-50{background:var(--warm)!important}
+  #tab-dashboard .bg-red-50{background:#F6E7E2!important}
+
+  /* ── Header ── */
+  .app-header{background:linear-gradient(135deg,#14503A,#0E3A29)}
+  .brandmark{background:var(--marigold);color:#2A1B06}
+
+  /* ── Tabs ── */
+  .tab-btn{background:#F1E4CE;color:var(--muted);border:1px solid transparent}
+  .tab-btn:hover:not(.active){background:#EBDBBF}
+  .tab-btn.active{background:var(--forest);color:#FBF6EC;box-shadow:0 4px 14px rgba(20,80,58,.28)}
+
+  .chat-bubble{animation:slideUp .3s ease}
+  @keyframes slideUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important;transition:none!important}}
+  .stat-card{transition:transform .2s;cursor:pointer;position:relative}
+  .stat-card:hover{transform:translateY(-3px);border-color:var(--marigold);box-shadow:0 10px 26px rgba(232,133,30,.16)}
+  .stat-card::after{content:'';position:absolute;left:12px;right:12px;bottom:0;height:2px;background:var(--marigold);opacity:0;transition:opacity .2s;border-radius:2px}
+  .stat-card:hover::after{opacity:1}
+  .stat-card .card-hint{opacity:0;transition:opacity .2s;position:absolute;bottom:5px;left:0;right:0;text-align:center;font-size:9px;color:var(--muted)}
+  .stat-card:hover .card-hint{opacity:1}
+  :focus-visible{outline:2px solid var(--marigold);outline-offset:2px}
+  ::-webkit-scrollbar{width:7px;height:7px}
+  ::-webkit-scrollbar-thumb{background:#D8C6A6;border-radius:4px}
+  .channel-bar{transition:width 1s ease}
+  .pulse{animation:pulse 2s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+
+  /* Modal */
+  .modal-overlay{position:fixed;inset:0;background:rgba(26,15,4,.55);z-index:50;display:flex;align-items:center;justify-content:center;animation:fadeIn .2s ease;padding:12px}
+  .modal-card{border-radius:16px;max-width:940px;width:100%;max-height:84vh;display:flex;flex-direction:column;animation:scaleIn .2s ease;box-shadow:0 25px 60px rgba(26,15,4,.35);border:1px solid var(--line)}
+  @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+  @keyframes scaleIn{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:scale(1)}}
+  .modal-close{width:32px;height:32px;border-radius:50%;border:none;background:var(--warm);cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;transition:background .2s;color:var(--ink)}
+  .modal-close:hover{background:#EBDBBF}
+
+  /* Horizontal bar chart */
+  .hbar-row{display:flex;align-items:center;margin-bottom:8px}
+  .hbar-label{width:120px;font-size:11px;font-weight:600;color:var(--muted);text-align:right;padding-right:10px;flex-shrink:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .hbar-track{flex:1;height:22px;background:var(--warm);border-radius:6px;overflow:hidden;position:relative}
+  .hbar-fill{height:100%;border-radius:6px;transition:width 1s ease}
+  .hbar-count{font-size:12px;font-weight:700;color:var(--ink);margin-left:8px;flex-shrink:0;width:28px;font-family:'Fraunces',serif}
+
+  /* Donut */
+  .donut-chart{width:140px;height:140px;border-radius:50%;position:relative}
+  .donut-hole{position:absolute;inset:30px;background:var(--card);border-radius:50%;display:flex;align-items:center;justify-content:center;flex-direction:column}
+  .donut-legend{display:flex;flex-direction:column;gap:6px;margin-left:20px}
+  .donut-legend-item{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--muted)}
+  .donut-legend-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+
+  /* Typing dots */
+  .typing-dots{display:flex;align-items:center;gap:3px;padding:4px 0}
+  .typing-dots span{width:7px;height:7px;background:#9aa08f;border-radius:50%;animation:bounce-dot 1.4s infinite ease-in-out both}
+  .typing-dots span:nth-child(1){animation-delay:0s}
+  .typing-dots span:nth-child(2){animation-delay:.16s}
+  .typing-dots span:nth-child(3){animation-delay:.32s}
+  @keyframes bounce-dot{0%,80%,100%{transform:scale(.5);opacity:.4}40%{transform:scale(1);opacity:1}}
+
+  /* Notification badge */
+  .tab-badge{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;background:var(--alert);color:#fff;font-size:10px;font-weight:700;border-radius:50%;display:flex;align-items:center;justify-content:center;border:2px solid var(--paper);animation:badge-pop .3s ease}
+  @keyframes badge-pop{0%{transform:scale(0)}50%{transform:scale(1.3)}100%{transform:scale(1)}}
+
+  #wa-chat{scroll-behavior:smooth}
+
+  /* WhatsApp product card (authentic business style) */
+  .wa-product-card{transition:all .2s ease;border:1px solid #e5e7eb;background:#fff;border-radius:10px;padding:10px;margin:6px 0;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+  .wa-product-card:hover{border-color:#25D366;box-shadow:0 4px 12px rgba(37,211,102,.15);transform:translateY(-1px)}
+
+  /* Ticks */
+  .tick-grey{color:#8a9a8a;font-size:11px}
+  .tick-blue{color:#53bdeb;font-size:11px}
+
+  /* ── Authentic WhatsApp wallpaper + bubble tails ── */
+  .wa-wallpaper{background-color:#EFE7DE;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150' viewBox='0 0 150 150'%3E%3Cg fill='none' stroke='%23D3CABB' stroke-width='1.4' opacity='0.55'%3E%3Cpath d='M22 32 q7 -9 14 0 t14 0'/%3E%3Ccircle cx='108' cy='26' r='7'/%3E%3Cpath d='M32 84 l10 -6 v12 z'/%3E%3Crect x='96' y='96' width='16' height='12' rx='2'/%3E%3Cpath d='M60 118 q6 -8 12 0'/%3E%3Cpath d='M118 62 v14 M111 69 h14'/%3E%3Cpath d='M18 108 q6 6 12 0'/%3E%3C/g%3E%3C/svg%3E")}
+  .wa-bubble-in{position:relative}
+  .wa-bubble-in::before{content:'';position:absolute;top:0;left:-7px;width:0;height:0;border:7px solid transparent;border-top-color:#fff;border-right-color:#fff}
+  .wa-bubble-out{position:relative}
+  .wa-bubble-out::before{content:'';position:absolute;top:0;right:-7px;width:0;height:0;border:7px solid transparent;border-top-color:#DCF8C6;border-left-color:#DCF8C6}
+
+  .tab-content{max-width:1120px;margin:0 auto}
+</style>
+</head>
+<body class="min-h-screen">
+
+<!-- Header -->
+<header class="app-header text-white px-4 sm:px-6 py-3.5 flex items-center justify-between shadow-lg">
+  <div class="flex items-center gap-3">
+    <div class="brandmark w-10 h-10 rounded-xl flex items-center justify-center text-lg font-bold font-display">CP</div>
+    <div>
+      <h1 class="text-base sm:text-lg font-bold leading-tight">CustomPrintz — Command Center</h1>
+      <p class="text-[11px] text-white/60 leading-tight">WhatsApp · Email · Calls, on autopilot</p>
+    </div>
+  </div>
+  <div class="flex items-center gap-2.5">
+    <span class="hidden sm:inline text-[10px] text-white/50 font-medium tracking-wide">powered by</span>
+    <span class="hidden sm:inline text-[12px] font-display font-semibold text-white/90">EnquiryPilot</span>
+    <div class="flex items-center gap-1.5 bg-white/10 border border-white/20 px-3 py-1 rounded-full">
+      <div class="w-2 h-2 rounded-full pulse" style="background:#8FE3B0"></div>
+      <span class="text-[11px] text-white/90 font-medium">Live</span>
+    </div>
+  </div>
+</header>
+
+<!-- Tabs -->
+<div class="px-3 sm:px-6 py-3 flex gap-2 overflow-x-auto" style="border-bottom:1px solid var(--line)">
+  <button id="tab-btn-dashboard" class="tab-btn active px-4 py-2 rounded-lg text-sm font-semibold transition-all relative whitespace-nowrap" onclick="showTab('dashboard',this)">Dashboard</button>
+  <button id="tab-btn-whatsapp" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all relative whitespace-nowrap" onclick="showTab('whatsapp',this)">WhatsApp Bot</button>
+  <button id="tab-btn-email" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all relative whitespace-nowrap" onclick="showTab('email',this)">Email</button>
+  <button id="tab-btn-calls" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all relative whitespace-nowrap" onclick="showTab('calls',this)">Calls</button>
+  <button id="tab-btn-leads" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all relative whitespace-nowrap" onclick="showTab('leads',this)">All Leads</button>
+</div>
+
+<!-- Tab Contents -->
+<div id="tab-dashboard" class="tab-content p-4 sm:p-6"><div id="dashboard-content"></div></div>
+<div id="tab-whatsapp" class="tab-content hidden p-4 sm:p-6"><div id="whatsapp-content"></div></div>
+<div id="tab-email" class="tab-content hidden p-4 sm:p-6"><div id="email-content"></div></div>
+<div id="tab-calls" class="tab-content hidden p-4 sm:p-6"><div id="calls-content"></div></div>
+<div id="tab-leads" class="tab-content hidden p-4 sm:p-6"><div id="leads-content"></div></div>
+
+<script>
+"use strict";
+// ════════════════════════════════════════════════════════════════
+//  EnquiryPilot demo — fully static. All data + logic client-side.
+//  No backend, no network calls. Safe to host on GitHub Pages.
+// ════════════════════════════════════════════════════════════════
+
+// ── Embedded catalog (rate_card.json, verbatim) ──
+const RATE_CARD = {
+  "categories": [
+    {"name":"Corporate Gifting","icon":"🎁","products":[
+      {"name":"Custom Cap","price_range":"Starting Rs 99/pc","specs":"Cotton/Polyester | Embroidery/Print","moq":"10 pcs","image":"https://static.wixstatic.com/media/ecb65e_762b416733e845a495c66295ae1c6229~mv2.jpg/v1/fill/w_400,h_400,al_c,q_80,enc_avif/ecb65e_762b416733e845a495c66295ae1c6229~mv2.jpg"},
+      {"name":"Coffee Mug (Custom Print)","price_range":"Rs 120-300/pc","specs":"Ceramic | Sublimation print | Gift box","moq":"10 pcs","image":"https://static.wixstatic.com/media/ecb65e_5a80f0dee23c467cbc5e38a1f7740e42~mv2.jpg/v1/fill/w_400,h_400,al_c,q_80,enc_avif/ecb65e_5a80f0dee23c467cbc5e38a1f7740e42~mv2.jpg"},
+      {"name":"Diary & Notebook (Branded)","price_range":"Rs 80-250/pc","specs":"Hardcover | Custom print | Logo emboss","moq":"25 pcs","image":"https://static.wixstatic.com/media/ecb65e_dceb5562152249eeb79c6daa3c279135~mv2.jpg/v1/fill/w_400,h_400,al_c,q_80,enc_avif/ecb65e_dceb5562152249eeb79c6daa3c279135~mv2.jpg"},
+      {"name":"Water Bottle (Branded)","price_range":"Rs 150-400/pc","specs":"Steel/Plastic | Logo print | Gift box","moq":"10 pcs","image":"https://static.wixstatic.com/media/ecb65e_93ab25235a2f42d79e10b862b2ec5f62~mv2.jpg/v1/fill/w_400,h_400,al_c,q_80,enc_avif/ecb65e_93ab25235a2f42d79e10b862b2ec5f62~mv2.jpg"},
+      {"name":"Custom Bag (Tote/Backpack)","price_range":"Rs 80-300/pc","specs":"Cotton/Jute/Polyester | Custom print","moq":"25 pcs","image":"https://static.wixstatic.com/media/ecb65e_96ae874f4755428aabeb311fd66fb4f9~mv2.jpg/v1/fill/w_400,h_400,al_c,q_80,enc_avif/ecb65e_96ae874f4755428aabeb311fd66fb4f9~mv2.jpg"},
+      {"name":"Custom Stickers","price_range":"Rs 5-25/pc","specs":"Vinyl/Paper | Die-cut/Kiss-cut | Any shape","moq":"50 pcs","image":"https://static.wixstatic.com/media/ecb65e_b9872fe417f44d9989a8740537955020~mv2.jpg/v1/fill/w_400,h_400,al_c,q_80,enc_avif/ecb65e_b9872fe417f44d9989a8740537955020~mv2.jpg"},
+      {"name":"Visiting Cards","price_range":"Rs 2-10/pc","specs":"Matt/Glossy | 300-350 GSM | Custom design","moq":"100 pcs","image":"https://static.wixstatic.com/media/ecb65e_68d099f6415b41528a13c7c1ea254804~mv2.jpg/v1/fill/w_400,h_400,al_c,q_80,enc_avif/ecb65e_68d099f6415b41528a13c7c1ea254804~mv2.jpg"},
+      {"name":"Lanyards (Custom)","price_range":"Rs 25-80/pc","specs":"Polyester/Nylon | Sublimation print | With ID holder","moq":"25 pcs","image":"https://static.wixstatic.com/media/ecb65e_e2bde27b412a412bbf94a41128c2898b~mv2.jpg/v1/fill/w_400,h_400,al_c,q_80,enc_avif/ecb65e_e2bde27b412a412bbf94a41128c2898b~mv2.jpg"},
+      {"name":"Brochures & Flyers","price_range":"Rs 3-15/pc","specs":"Art paper | Full color | A4/A5/Custom size","moq":"100 pcs","image":"https://static.wixstatic.com/media/ecb65e_2778c298d5d1483b81dda6ab5f40ddb4~mv2.jpg/v1/fill/w_400,h_400,al_c,q_80,enc_avif/ecb65e_2778c298d5d1483b81dda6ab5f40ddb4~mv2.jpg"}
+    ]},
+    {"name":"Round Neck T-Shirts","icon":"👕","products":[
+      {"name":"Round Neck T-Shirt (Cotton)","price_range":"Rs 200-350/pc","specs":"100% Cotton | DTF/Screen print | Sizes S-XXXL","moq":"1 pc","colors":["White","Black","Navy","Charcoal Grey","Grey Melange"],"image":"https://static.wixstatic.com/media/ecb65e_5f31cab230cb4f94bca8399314cbaa13~mv2.jpg/v1/fill/w_400,h_400,al_c,q_80,enc_avif/ecb65e_5f31cab230cb4f94bca8399314cbaa13~mv2.jpg"},
+      {"name":"Round Neck T-Shirt (Poly Cotton)","price_range":"Rs 180-300/pc","specs":"Poly Cotton blend | DTF/Screen print | Sizes S-XXXL","moq":"1 pc","colors":["White","Black","Navy","Charcoal Grey","Grey Melange"],"image":"https://static.wixstatic.com/media/ecb65e_85772cc9582a4537ab7bce9b629d67b4~mv2.png/v1/fill/w_400,h_400,al_c,q_80,enc_avif/ecb65e_85772cc9582a4537ab7bce9b629d67b4~mv2.png"},
+      {"name":"Round Neck T-Shirt (Polyester)","price_range":"Rs 150-250/pc","specs":"100% Polyester | Sublimation/DTF print | Sizes S-XXXL","moq":"1 pc","colors":["White","Black","Navy","Charcoal Grey","Grey Melange"],"image":"https://static.wixstatic.com/media/ecb65e_423b5187357048948339522967dc6339~mv2.png/v1/fill/w_400,h_400,al_c,q_80,enc_avif/ecb65e_423b5187357048948339522967dc6339~mv2.png"}
+    ],"customization":"Print on pocket (3x3 or 4x4 inches), front (up to A3 size) and back (up to A4 size)","printing_methods":["Screen Printing","DTF (Direct to Film)","Heat Transfer","Embroidery"]},
+    {"name":"Polo T-Shirts","icon":"👔","products":[
+      {"name":"Polo T-Shirt (Cotton)","price_range":"Rs 350-550/pc","specs":"100% Cotton | Embroidery/DTF | Sizes S-XXXL","moq":"1 pc","colors":["White","Black","Navy","Charcoal Grey","Grey Melange"],"image":"https://static.wixstatic.com/media/ecb65e_40c3e04a1c2b4b0a8337b45729d15c2c~mv2.jpg/v1/fill/w_400,h_400,al_c,q_80,enc_avif/ecb65e_40c3e04a1c2b4b0a8337b45729d15c2c~mv2.jpg"},
+      {"name":"Polo T-Shirt (Poly Cotton)","price_range":"Rs 300-450/pc","specs":"Poly Cotton | Embroidery/DTF | Sizes S-XXXL","moq":"1 pc","colors":["White","Black","Navy","Charcoal Grey","Grey Melange"],"image":"https://static.wixstatic.com/media/ecb65e_c8e613404d904a7d8a71b86816de1ed4~mv2.png/v1/fill/w_400,h_400,al_c,q_80,enc_avif/ecb65e_c8e613404d904a7d8a71b86816de1ed4~mv2.png"}
+    ],"customization":"Print on pocket, front and back or Embroidery","printing_methods":["Screen Printing","DTF (Direct to Film)","Heat Transfer","Embroidery"]},
+    {"name":"Hoodies & Sweatshirts","icon":"🧥","products":[
+      {"name":"Custom Hoodie (Cotton)","price_range":"Rs 600-950/pc","specs":"100% Cotton | DTF/Embroidery | Sizes S-XXXL","moq":"1 pc","colors":["Black","Navy","Charcoal Grey","Grey Melange"],"image":"https://static.wixstatic.com/media/ecb65e_52d3939004194b6e98e8b899acdcab5a~mv2.jpg/v1/fill/w_400,h_400,al_c,q_80,enc_avif/ecb65e_52d3939004194b6e98e8b899acdcab5a~mv2.jpg"},
+      {"name":"Custom Sweatshirt","price_range":"Rs 500-800/pc","specs":"Fleece | DTF/Screen print | Sizes S-XXXL","moq":"1 pc","colors":["Black","Navy","Charcoal Grey","Grey Melange"],"image":"https://static.wixstatic.com/media/ecb65e_ff8ae6b49bbe41cfa9c949e88d03d2af~mv2.png/v1/fill/w_400,h_400,al_c,q_80,enc_avif/ecb65e_ff8ae6b49bbe41cfa9c949e88d03d2af~mv2.png"}
+    ],"customization":"Print on pocket and back or Embroidery","printing_methods":["DTF (Direct to Film)","Screen Printing","Embroidery"]}
+  ],
+  "faq":[
+    {"q":"What is your delivery time?","a":"Standard: 3-5 working days. Urgent: 1-2 days (extra charges apply). Installation: same day or next day for Bangalore."},
+    {"q":"Do you deliver outside Bangalore?","a":"Yes! We operate across India. Shipping charges based on size/weight. Typical delivery: 5-7 days for outstation."},
+    {"q":"Do you provide installation?","a":"Yes, we provide professional installation for sign boards, wall wraps, and vehicle wraps in Bangalore. Outstation installation available for large orders."},
+    {"q":"What file format do you need for printing?","a":"We accept AI, PSD, PDF, CDR, PNG (300 DPI minimum). Our design team can also create designs for you at additional cost."},
+    {"q":"Do you give GST bill?","a":"Yes, we are GST registered. All orders include GST invoice."},
+    {"q":"Can you do design work?","a":"Yes! Our in-house design team can create custom designs. Design charges: Rs 500-5,000 depending on complexity."},
+    {"q":"What is the minimum order?","a":"T-Shirts and Polos: MOQ is just 1 piece! Corporate gifts: 10-25 pcs minimum depending on product."},
+    {"q":"Do you offer samples?","a":"Yes, we can provide material samples and digital proofs before production. Sample charges may apply."},
+    {"q":"What is your payment terms?","a":"50% advance to start production. Balance before delivery. UPI, NEFT, cash accepted. Credit for regular customers."},
+    {"q":"What printing methods do you offer?","a":"We offer Screen Printing, DTF (Direct to Film), Heat Transfer, Embroidery, and Sublimation. Best method depends on your design and quantity."},
+    {"q":"What sizes are available?","a":"All apparel available in S, M, L, XL, XXL, and XXXL. Custom sizes available for bulk orders."},
+    {"q":"Can you do embroidery?","a":"Yes! Embroidery is available on Polo T-Shirts, Hoodies, and Caps. Great for logos and corporate branding."}
+  ],
+  "business_info":{"name":"CustomPrintz","tagline":"Your Printing Shop in Bangalore — Tailored Printing Solutions","address":"No 65, 2nd Cross, Bhuvaneshwari Nagar, Hebbal, Bangalore - 560024","phones":["+91 95352 82414"],"email":"care.customprintz@gmail.com","hours":"9:00 AM - 7:00 PM (Mon-Sat)","website":"www.customprintz.in","gstin":"29ABCDE1234F1Z5"}
+};
+
+// ── Seed leads (ported verbatim from app.py seed_demo_data) ──
+const SAMPLE_DATA = [
+  ["whatsapp","Rajesh Kumar","+91 98765 43210","Vinyl Printing","Standard Vinyl Print",0,1,"Vinyl sticker ka rate batao, 100 sq ft","auto_resolved",5,4500],
+  ["whatsapp","Priya Sharma","+91 87654 32109","Sign Boards","LED Backlit Sign Board",0,1,"LED sign board price for 10ft shop","converted",5,35000],
+  ["email","Mehta Industries","mehta@company.com","Vinyl Printing","Wall Vinyl Wrap",0,1,"Need vinyl wrapping for office walls 500sqft","converted",45,32500],
+  ["whatsapp","Suresh Reddy","+91 76543 21098","Banners & Flags","Roll-up Banner Stand",0,1,"10 roll-up banners for trade show","converted",5,18000],
+  ["phone","Anita Desai","+91 65432 10987","Sign Boards","3D Letter Sign Board",1,0,"Custom 3D acrylic letters gold finish 12ft restaurant","quoted",120,85000],
+  ["whatsapp","Vikram Patel","+91 54321 09876","LED & Neon Signs","LED Neon Sign (Custom)",1,0,"Custom neon sign for bar, 4ft, pink color","follow_up",5,12000],
+  ["email","GlobalTech Solutions","admin@globaltech.in","Corporate Gifting","Branded T-Shirt",0,1,"200 branded t-shirts for company event","converted",30,60000],
+  ["whatsapp","Kavitha M","+91 43210 98765","Vinyl Printing","Premium Vinyl (Laminated)",0,1,"Premium vinyl rate? Need for outdoor signage","auto_resolved",5,0],
+  ["phone","Restaurant Chain","+91 32109 87654","Sign Boards","ACP Sign Board (Non-lit)",0,1,"ACP board for 5 restaurant outlets","converted",180,125000],
+  ["whatsapp","Amit Singh","+91 21098 76543","Banners & Flags","Flex Banner",0,1,"Flex banner 10x4ft for shop opening","auto_resolved",5,0],
+  ["email","EventPro Bangalore","info@eventpro.in","Exhibition & Display","Exhibition Stall Setup",1,0,"Custom exhibition stall 10x10ft for trade fair","quoted",60,55000],
+  ["whatsapp","Deepa Nair","+91 10987 65432","Acrylic & Wall","Acrylic Name Plate",0,1,"Acrylic name plate for office door","auto_resolved",5,0],
+  ["whatsapp","Farhan Sheikh","+91 99887 76655","Vinyl Printing","Vehicle Wrap Vinyl",0,1,"Full vehicle wrap for delivery van","converted",5,24000],
+  ["phone","City Mall Mgmt","+91 88776 65544","Sign Boards","Digital / LCD Sign Board",1,0,"Digital signage for mall directory, 4 screens","quoted",300,180000],
+  ["whatsapp","Pooja R","+91 77665 54433","LED & Neon Signs","LED Channel Letters",0,1,"Channel letters for boutique shop","auto_resolved",5,0],
+  ["whatsapp","Ravi Teja","+91 66554 43322","Banners & Flags","Feather Flag",0,1,"5 feather flags for car showroom","auto_resolved",5,0],
+  ["email","StartupHub Co","hello@startuphub.co","Vinyl Printing","Wall Mural / Art",0,1,"Office wall mural 200sqft startup theme","follow_up",25,16000],
+  ["whatsapp","Manish Gupta","+91 55443 32211","Sign Boards","Glow Sign Board",0,1,"Glow sign board kya rate hai?","auto_resolved",5,0],
+  ["whatsapp","Neha Kapoor","+91 44332 21100","Corporate Gifting","Branded Mug",0,1,"50 custom mugs for Diwali gifts","converted",5,10000],
+  ["phone","Unknown Caller","+91 33221 10099","","",0,0,"Missed call — no voicemail","new",0,0],
+  ["whatsapp","Sanjay Verma","+91 22110 09988","Vinyl Printing","One Way Vision (Perforated)",0,1,"One way vision for office glass partition","auto_resolved",5,0],
+  ["whatsapp","Lakshmi S","+91 11009 98877","Banners & Flags","X-Banner Stand",0,1,"2 x-banner stands for seminar","auto_resolved",5,0],
+  ["email","Decathlon Store","ops@decathlon.in","Sign Boards","ACP Sign Board (Non-lit)",0,1,"Replacement signage for store front 15ft","converted",15,45000],
+  ["whatsapp","Arjun K","+91 99001 12233","Vinyl Printing","Floor Graphics Vinyl",0,1,"Floor sticker for gym entrance","auto_resolved",5,0],
+  ["whatsapp","Meera Joshi","+91 88112 23344","LED & Neon Signs","LED Neon Sign (Custom)",0,1,"Neon sign rate for cafe","auto_resolved",5,0],
+  ["whatsapp","Competitor Query","+91 77223 34455","Vinyl Printing","Standard Vinyl Print",0,1,"What is your cheapest vinyl rate?","lost",5,0],
+  ["email","ABC Corp","purchase@abccorp.in","Corporate Gifting","Branded Notebook",0,1,"500 branded notebooks for conference","converted",40,75000],
+  ["whatsapp","Rahul D","+91 66334 45566","Sign Boards","LED Backlit Sign Board",0,1,"LED board for pharmacy","auto_resolved",5,0],
+  ["phone","Hotel Grand","+91 55445 56677","Acrylic & Wall","Wall Vinyl Wrap",1,0,"Full hotel lobby wall branding, custom design","quoted",90,95000],
+  ["whatsapp","Sunita B","+91 44556 67788","Banners & Flags","Teardrop Flag",0,1,"Teardrop flag availability and rate","auto_resolved",5,0],
+  ["whatsapp","Kiran Rao","+91 91234 56789","Sign Boards","3D Letter Sign Board",0,1,"3D letters for restaurant, quoted Rs 45000 but competitor offered Rs 32000","lost",5,45000],
+  ["email","TechPark Mgmt","admin@techpark.co.in","Vinyl Printing","Wall Vinyl Wrap",0,1,"Office branding 2000 sqft, needed in 3 days, we quoted 7 days delivery","lost",120,80000],
+  ["phone","Cafe Starter","+91 82345 67890","LED & Neon Signs","LED Neon Sign (Custom)",1,0,"Wanted neon sign in heart shape, we don't do custom shapes under 3ft","lost",300,8000],
+  ["whatsapp","Mohan Textiles","+91 73456 78901","Banners & Flags","Flex Banner",0,1,"Needed 50 banners in 24 hours for sale event, we couldn't deliver that fast","lost",5,15000],
+  ["whatsapp","Quick Print Shop","+91 64567 89012","Vinyl Printing","Standard Vinyl Print",0,1,"Asked for rate, we replied after 3 hours, they already ordered from FastPrint","lost",10800,6000],
+  ["email","Wedding Planner","events@weddingco.in","Banners & Flags","Roll-up Banner Stand",0,1,"Wanted 30 standees with same-day delivery, we need minimum 2 days","lost",60,45000],
+  ["phone","New Gym Owner","+91 55678 90123","Acrylic & Wall","Wall Mural / Art",1,0,"Wanted gym wall mural with 3D elements, we don't offer 3D wall art yet","lost",180,35000]
+];
+
+function buildSeedLeads(){
+  const now = Date.now();
+  const lossMap = {
+    "WA-3025":"Went to competitor — customer was price-shopping, got cheaper rate elsewhere",
+    "WA-3030":"Price too high — competitor offered Rs 13,000 less for same 3D letter board",
+    "EM-3031":"Delivery too slow — customer needed 3-day delivery, we quoted 7 days",
+    "PH-3032":"Product not available — we don't make custom neon shapes under 3ft",
+    "WA-3033":"Delivery too slow — needed 50 banners in 24 hours, our minimum is 2 days",
+    "WA-3034":"Slow response — replied after 3 hours, customer already ordered from FastPrint",
+    "EM-3035":"Delivery too slow — wanted same-day standees, our minimum lead time is 2 days",
+    "PH-3036":"Product not available — we don't offer 3D wall art yet, only 2D vinyl murals"
+  };
+  const fallback = ["Price too high","Went to competitor","No follow-up","Delivery too slow"];
+  return SAMPLE_DATA.map((row,i)=>{
+    const [ch,name,contact,cat,prod,custom,catalog,msg,status,resp,quote] = row;
+    const prefix = ch==='whatsapp'?'WA':ch==='email'?'EM':'PH';
+    const lid = prefix+'-'+(3000+i);
+    const t = new Date(now-(i*3*3600+i*7*60)*1000).toISOString();
+    const loss = status==='lost' ? (lossMap[lid]||fallback[i%4]) : '';
+    return {id:lid,channel:ch,customer_name:name,customer_contact:contact,product_category:cat,
+      product_name:prod,is_custom:custom,is_in_catalog:catalog,message:msg,bot_response:'',
+      status,attended:status!=='new'?1:0,quote_amount:quote,response_time_sec:resp,
+      loss_reason:loss,notes:'',created_at:t,updated_at:t};
+  });
+}
+
+// ── In-memory store (single source of truth) ──
+let LEADS = buildSeedLeads();
+
+// ── Bot engine (port of bot_reply) ──
+function botReply(message){
+  const msg = (message||'').toLowerCase();
+  let matched=[], matchedCategory='', isCustom=false, isFaq=false, faqAnswer='';
+  for(const f of RATE_CARD.faq){
+    const kws = f.q.toLowerCase().split(/\s+/);
+    if(kws.filter(kw=>msg.includes(kw)).length>=3){ isFaq=true; faqAnswer=f.a; break; }
+  }
+  if(!isFaq){
+    for(const cat of RATE_CARD.categories){
+      const catMatch = cat.name.toLowerCase().split(/\s+/).some(kw=>msg.includes(kw));
+      for(const prod of cat.products){
+        const prodMatch = prod.name.toLowerCase().split(/\s+/).some(kw=>msg.includes(kw));
+        if(catMatch||prodMatch){ matched.push({...prod,category:cat.name,icon:cat.icon}); matchedCategory=cat.name; }
+      }
+    }
+    if(matched.length===0){
+      const keywordMap = {tshirt:'Round Neck T-Shirts','t-shirt':'Round Neck T-Shirts','t shirt':'Round Neck T-Shirts','round neck':'Round Neck T-Shirts',roundneck:'Round Neck T-Shirts',shirt:'Round Neck T-Shirts',cotton:'Round Neck T-Shirts',polo:'Polo T-Shirts',collar:'Polo T-Shirts',hoodie:'Hoodies & Sweatshirts',hoodies:'Hoodies & Sweatshirts',sweatshirt:'Hoodies & Sweatshirts',sweater:'Hoodies & Sweatshirts',gift:'Corporate Gifting',mug:'Corporate Gifting',bottle:'Corporate Gifting',cap:'Corporate Gifting',bag:'Corporate Gifting',diary:'Corporate Gifting',notebook:'Corporate Gifting',pen:'Corporate Gifting',lanyard:'Corporate Gifting',sticker:'Corporate Gifting','visiting card':'Corporate Gifting',brochure:'Corporate Gifting',flyer:'Corporate Gifting',rate:null,price:null,cost:null,kitna:null};
+      for(const [kw,catName] of Object.entries(keywordMap)){
+        if(msg.includes(kw)&&catName){
+          const cat = RATE_CARD.categories.find(c=>c.name===catName);
+          if(cat){ matched = cat.products.map(p=>({...p,category:cat.name,icon:cat.icon})); matchedCategory=catName; }
+          break;
+        }
+      }
+    }
+    if(matched.length===0) isCustom=true;
+  }
+  if(isFaq) return {type:'faq',text:faqAnswer,products:[],category:'FAQ',is_custom:false,lead_status:'auto_resolved'};
+  if(isCustom) return {type:'escalation',text:"This looks like a custom requirement! Let me collect your details and connect you with our design team right away.",products:[],category:matchedCategory||'Custom',is_custom:true,lead_status:'escalated'};
+  return {type:'product_match',text:'Welcome to CustomPrintz! Here are our '+matchedCategory+' options:',products:matched.slice(0,4),category:matchedCategory,is_custom:false,lead_status:'auto_resolved'};
+}
+
+// ── Local "API" (replaces FastAPI endpoints) ──
+function shortId(){ return Math.random().toString(36).slice(2,6).toUpperCase(); }
+
+function apiChat(message, channel, customer, contact){
+  const r = botReply(message);
+  const prefix = channel==='whatsapp'?'WA':channel==='email'?'EM':'PH';
+  const lid = prefix+'-'+shortId();
+  const now = new Date().toISOString();
+  LEADS.unshift({id:lid,channel,customer_name:customer,customer_contact:contact,
+    product_category:r.category,product_name:(r.products[0]?r.products[0].name:''),
+    is_custom:r.is_custom?1:0,is_in_catalog:r.is_custom?0:1,message,bot_response:r.text,
+    status:r.lead_status,attended:1,quote_amount:0,response_time_sec:5,
+    loss_reason:'',notes:'',created_at:now,updated_at:now});
+  return {lead_id:lid, ...r};
+}
+
+function apiQuote(productName, quantity, unit, leadId){
+  let product=null;
+  const base = productName.replace(/\s*\([^()]*\)\s*$/,'');
+  for(const cat of RATE_CARD.categories){
+    for(const p of cat.products){
+      if(p.name===productName || p.name===base){ product={...p,category:cat.name}; break; }
+    }
+    if(product) break;
+  }
+  if(!product) return {error:'Product not found'};
+  const nums = (product.price_range.match(/\d[\d,]*/g)||[]).map(s=>parseInt(s.replace(/,/g,''),10)).filter(n=>!isNaN(n));
+  let mid=0;
+  if(nums.length>=2) mid=Math.floor((nums[0]+nums[1])/2);
+  else if(nums.length===1) mid=nums[0];
+  let discount=0;
+  if(quantity>=500) discount=15; else if(quantity>=200) discount=10; else if(quantity>=100) discount=7; else if(quantity>=50) discount=5;
+  const unitPrice=mid;
+  const discounted=Math.round(unitPrice*(1-discount/100));
+  const subtotal=discounted*quantity;
+  const gst=Math.round(subtotal*0.18);
+  const total=subtotal+gst;
+  if(leadId){
+    const l=LEADS.find(x=>x.id===leadId);
+    if(l){ l.status='quoted'; l.quote_amount=total; l.product_name=productName; l.updated_at=new Date().toISOString(); }
+  }
+  return {product:productName,category:product.category,quantity,unit,unit_price:unitPrice,
+    discount_pct:discount,discounted_price:discounted,subtotal,gst,total,
+    delivery:'3-5 working days (Bangalore) | 5-7 days (outstation)',validity:'7 days',lead_id:leadId};
+}
+
+function updateLead(id, patch){
+  const l = LEADS.find(x=>x.id===id);
+  if(l){ Object.assign(l, patch, {updated_at:new Date().toISOString()}); }
+}
+
+function apiLeads(){ return [...LEADS].sort((a,b)=>new Date(b.created_at)-new Date(a.created_at)); }
+function apiLeadsFilter(params){
+  let r=[...LEADS];
+  if(params.status) r=r.filter(l=>l.status===params.status);
+  if(params.channel) r=r.filter(l=>l.channel===params.channel);
+  if('attended' in params) r=r.filter(l=>(l.attended?1:0)===parseInt(params.attended,10));
+  if('is_custom' in params) r=r.filter(l=>(l.is_custom?1:0)===parseInt(params.is_custom,10));
+  return r.sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
+}
+function apiDashboard(){
+  const total=LEADS.length;
+  const by_channel={}, by_status={}, catCounts={}, lossCounts={};
+  LEADS.forEach(l=>{
+    by_channel[l.channel]=(by_channel[l.channel]||0)+1;
+    by_status[l.status]=(by_status[l.status]||0)+1;
+    if(l.product_category) catCounts[l.product_category]=(catCounts[l.product_category]||0)+1;
+    if(l.loss_reason) lossCounts[l.loss_reason]=(lossCounts[l.loss_reason]||0)+1;
+  });
+  const by_category=Object.entries(catCounts).sort((a,b)=>b[1]-a[1]).slice(0,7).map(([name,count])=>({name,count}));
+  const total_revenue=LEADS.filter(l=>l.status==='converted').reduce((s,l)=>s+(l.quote_amount||0),0);
+  const pending_revenue=LEADS.filter(l=>['quoted','follow_up'].includes(l.status)).reduce((s,l)=>s+(l.quote_amount||0),0);
+  const attended=LEADS.filter(l=>l.attended);
+  const avg_response=attended.length?Math.round(attended.reduce((s,l)=>s+(l.response_time_sec||0),0)/attended.length):0;
+  const auto_resolved=by_status['auto_resolved']||0, converted=by_status['converted']||0, lost=by_status['lost']||0;
+  const loss_reasons=Object.entries(lossCounts).sort((a,b)=>b[1]-a[1]).map(([reason,count])=>({reason,count}));
+  return {total,by_channel,by_status,by_category,revenue:{converted:total_revenue,pending:pending_revenue},
+    avg_response_sec:avg_response,auto_resolved,auto_rate:total?Math.round(auto_resolved/total*100):0,
+    converted,conversion_rate:(total-auto_resolved)?Math.round(converted/(total-auto_resolved)*100):0,
+    lost,custom_requests:LEADS.filter(l=>l.is_custom).length,unattended:LEADS.filter(l=>!l.attended).length,loss_reasons};
+}
+
+function esc(s){ const d=document.createElement('div'); d.textContent=s; return d.textContent; }
+function inr(n){ return 'Rs ' + (n||0).toLocaleString('en-IN'); }
+
+// ── Sound Effects (Web Audio) ──
+let audioCtx=null;
+function getAudioCtx(){ if(!audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)(); return audioCtx; }
+function playSendSound(){ try{ const c=getAudioCtx(),o=c.createOscillator(),g=c.createGain(); o.connect(g); g.connect(c.destination); o.type='sine'; o.frequency.setValueAtTime(1200,c.currentTime); o.frequency.exponentialRampToValueAtTime(800,c.currentTime+.08); g.gain.setValueAtTime(.13,c.currentTime); g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.1); o.start(c.currentTime); o.stop(c.currentTime+.1);}catch(e){} }
+function playReceiveSound(){ try{ const c=getAudioCtx(),o1=c.createOscillator(),o2=c.createOscillator(),g=c.createGain(); o1.connect(g); o2.connect(g); g.connect(c.destination); o1.type='sine'; o2.type='sine'; o1.frequency.setValueAtTime(600,c.currentTime); o2.frequency.setValueAtTime(900,c.currentTime); g.gain.setValueAtTime(.09,c.currentTime); g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.15); o1.start(c.currentTime); o2.start(c.currentTime); o1.stop(c.currentTime+.15); o2.stop(c.currentTime+.15);}catch(e){} }
+
+// ── Notification badges ──
+let notifCounts={dashboard:0,leads:0};
+function incrementNotifBadge(tab){ notifCounts[tab]=(notifCounts[tab]||0)+1; const btn=document.getElementById('tab-btn-'+tab); if(!btn) return; if(btn.classList.contains('active')){notifCounts[tab]=0;return;} let b=btn.querySelector('.tab-badge'); if(!b){b=document.createElement('span'); b.className='tab-badge'; btn.appendChild(b);} b.textContent=notifCounts[tab]; }
+function clearNotifBadge(tab){ notifCounts[tab]=0; const btn=document.getElementById('tab-btn-'+tab); if(!btn) return; const b=btn.querySelector('.tab-badge'); if(b) b.remove(); }
+
+function formatTime(){ const n=new Date(); let h=n.getHours(); const m=String(n.getMinutes()).padStart(2,'0'); const ap=h>=12?'PM':'AM'; h=h%12||12; return h+':'+m+' '+ap; }
+
+// ── Tabs ──
+function showTab(name, btn){
+  document.querySelectorAll('.tab-content').forEach(t=>t.classList.add('hidden'));
+  document.getElementById('tab-'+name).classList.remove('hidden');
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  clearNotifBadge(name);
+  if(name==='dashboard') loadDashboard();
+  if(name==='whatsapp') initWhatsApp();
+  if(name==='email') initEmail();
+  if(name==='calls') initCalls();
+  if(name==='leads') loadLeads();
+}
+
+// ── Drill-down modal ──
+const STATUS_STYLES={
+  'new':'background:#EFE6D5;color:#5E5443',auto_resolved:'background:#E4EFDD;color:#2F5A2A',
+  converted:'background:#D9EAD9;color:#14503A',quoted:'background:#F6E6CB;color:#8A5A12',
+  follow_up:'background:#E7EBD9;color:#5A6A2E',lost:'background:#F3DED9;color:#8A2A22',
+  escalated:'background:#F6E0C7;color:#9A5A16'
+};
+const CH_ICONS={whatsapp:'💬',email:'✉️',phone:'📞'};
+
+function openStatModal(title, leads){
+  const overlay=document.createElement('div'); overlay.className='modal-overlay';
+  overlay.addEventListener('click',e=>{ if(e.target===overlay) overlay.remove(); });
+  const card=document.createElement('div'); card.className='modal-card bg-white';
+  const header=document.createElement('div'); header.className='flex items-center justify-between px-6 py-4 border-b flex-shrink-0';
+  const tw=document.createElement('div'); tw.className='flex items-center gap-3';
+  const te=document.createElement('h2'); te.className='text-lg font-bold'; te.style.color='var(--ink)'; te.textContent=title;
+  const cb=document.createElement('span'); cb.className='text-xs font-bold px-2.5 py-0.5 rounded-full'; cb.style.cssText='background:var(--warm);color:var(--marigold-dark)'; cb.textContent=leads.length+' leads';
+  tw.append(te,cb);
+  const close=document.createElement('button'); close.className='modal-close'; close.textContent='✕'; close.addEventListener('click',()=>overlay.remove());
+  header.append(tw,close); card.appendChild(header);
+  const wrap=document.createElement('div'); wrap.className='overflow-auto flex-1 px-2 py-2';
+  if(leads.length===0){ const e=document.createElement('div'); e.className='text-center py-12'; e.style.color='var(--muted)'; e.textContent='No leads found for this filter.'; wrap.appendChild(e); }
+  else {
+    const hasLost=leads.some(r=>r.status==='lost'&&r.loss_reason);
+    const table=document.createElement('table'); table.className='w-full text-xs';
+    const thead=document.createElement('thead'); thead.className='uppercase sticky top-0'; thead.style.cssText='background:var(--warm);color:var(--muted)';
+    const hr=document.createElement('tr');
+    const cols=['ID','Ch','Customer','Product','Status','Quote','Time']; if(hasLost) cols.push('Loss Reason & Fix'); cols.push('Action');
+    cols.forEach(h=>{ const th=document.createElement('th'); th.className='px-3 py-2.5 text-left font-semibold'; th.textContent=h; hr.appendChild(th); });
+    thead.appendChild(hr); table.appendChild(thead);
+    const tbody=document.createElement('tbody'); tbody.style.cssText='';
+    const lossRec={'Price too high':'💡 Offer bulk discount or payment plan','Went to competitor':'💡 Match competitor rate or add value (free installation)','No follow-up':'💡 Set auto-reminders for pending quotes','Delivery too slow':'💡 Add express delivery option (extra charge)','Slow response':'💡 Bot now handles this instantly — problem solved!','Product not available':'💡 Partner with vendor or add to catalog'};
+    leads.forEach(r=>{
+      const tr=document.createElement('tr'); tr.style.borderTop='1px solid var(--line)';
+      const mk=(cls,txt)=>{ const td=document.createElement('td'); td.className='px-3 py-2 '+(cls||''); td.textContent=txt; return td; };
+      const idTd=document.createElement('td'); idTd.className='px-3 py-2 font-mono font-bold'; idTd.style.color='var(--marigold-dark)'; idTd.textContent=r.id; tr.appendChild(idTd);
+      tr.appendChild(mk('text-base', CH_ICONS[r.channel]||r.channel));
+      const cust=document.createElement('td'); cust.className='px-3 py-2'; const cn=document.createElement('div'); cn.className='font-medium'; cn.style.color='var(--ink)'; cn.textContent=r.customer_name||'-'; const cc=document.createElement('div'); cc.className='text-[10px]'; cc.style.color='var(--muted)'; cc.textContent=r.customer_contact||''; cust.append(cn,cc); tr.appendChild(cust);
+      const prod=document.createElement('td'); prod.className='px-3 py-2'; const pn=document.createElement('div'); pn.className='font-medium'; pn.style.color='var(--ink)'; pn.textContent=r.product_name||'-'; const pc=document.createElement('div'); pc.className='text-[10px]'; pc.style.color='var(--muted)'; pc.textContent=r.product_category||''; prod.append(pn,pc); tr.appendChild(prod);
+      const st=document.createElement('td'); st.className='px-3 py-2'; const badge=document.createElement('span'); badge.className='px-2 py-0.5 rounded-full text-[10px] font-bold'; badge.style.cssText=STATUS_STYLES[r.status]||''; badge.textContent=(r.status||'').replace('_',' '); st.appendChild(badge); if(r.status==='auto_resolved'){ const rt=document.createElement('div'); rt.className='text-[9px] mt-0.5'; rt.style.color='var(--forest-bright)'; rt.textContent='⚡ '+r.response_time_sec+'s response'; st.appendChild(rt);} tr.appendChild(st);
+      const q=document.createElement('td'); q.className='px-3 py-2 font-medium'; if(r.quote_amount>0){ q.textContent=inr(r.quote_amount); if(r.status==='converted') q.style.color='var(--forest)'; if(r.status==='lost'){ q.style.color='var(--alert)'; q.style.textDecoration='line-through'; } } else { q.textContent='-'; q.style.color='var(--muted)'; } tr.appendChild(q);
+      const tt=document.createElement('td'); tt.className='px-3 py-2'; tt.style.color='var(--muted)'; tt.textContent=r.created_at?new Date(r.created_at).toLocaleDateString('en-IN',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}):''; tr.appendChild(tt);
+      if(hasLost){ const lt=document.createElement('td'); lt.className='px-3 py-2'; if(r.loss_reason){ const rd=document.createElement('div'); rd.className='text-[11px] font-medium mb-1'; rd.style.color='var(--alert)'; rd.textContent='✗ '+r.loss_reason; lt.appendChild(rd); if(r.message){ const md=document.createElement('div'); md.className='text-[10px] italic mb-1 px-2 py-1 rounded'; md.style.cssText='color:var(--muted);background:var(--warm)'; md.textContent='"'+r.message+'"'; lt.appendChild(md);} const key=Object.keys(lossRec).find(k=>r.loss_reason.toLowerCase().includes(k.toLowerCase())); if(key){ const rc=document.createElement('div'); rc.className='text-[10px] px-2 py-1 rounded font-medium'; rc.style.cssText='color:#2F5A2A;background:#E4EFDD;border:1px solid #CBE0C0'; rc.textContent=lossRec[key]; lt.appendChild(rc);} } else { lt.style.color='var(--muted)'; lt.textContent='No reason recorded'; } tr.appendChild(lt); }
+      const act=document.createElement('td'); act.className='px-3 py-2'; act.appendChild(buildActionCell(r)); tr.appendChild(act);
+      tbody.appendChild(tr);
+    });
+    table.appendChild(tbody); wrap.appendChild(table);
+    if(hasLost){ wrap.insertBefore(buildLossSummary(leads), wrap.firstChild); }
+  }
+  card.appendChild(wrap); overlay.appendChild(card); document.body.appendChild(overlay);
+  const escH=e=>{ if(e.key==='Escape'){ overlay.remove(); document.removeEventListener('keydown',escH);} }; document.addEventListener('keydown',escH);
+}
+
+function buildActionCell(r){
+  const w=document.createElement('div'); w.className='flex flex-col gap-1';
+  const phone=(r.customer_contact||'').replace(/[^0-9]/g,'');
+  const chip=(bg,txt,extra)=>{ const d=document.createElement('div'); d.className='inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold'; d.style.cssText=bg+(extra||''); d.textContent=txt; return d; };
+  const link=(href,bg,txt)=>{ const a=document.createElement('a'); a.href=href; a.target='_blank'; a.rel='noopener'; a.className='inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-semibold no-underline'; a.style.cssText=bg; a.textContent=txt; return a; };
+  if(r.status==='follow_up'||r.status==='quoted'){
+    w.appendChild(link('https://wa.me/'+phone+'?text='+encodeURIComponent('Hi '+(r.customer_name||'')+', this is CustomPrintz. Following up on your enquiry for '+(r.product_name||r.product_category||'our products')+'. Would you like to proceed?'),'background:var(--wa);color:#fff','💬 Follow Up'));
+    w.appendChild(link('tel:'+r.customer_contact,'background:#3E6E8E;color:#fff','📞 Call'));
+    if(r.created_at){ const d=Math.floor((Date.now()-new Date(r.created_at).getTime())/86400000); const el=document.createElement('div'); el.className='text-[9px]'; el.style.color=d>2?'var(--alert)':'var(--muted)'; el.style.fontWeight=d>2?'700':'400'; el.textContent='⏰ '+d+' day'+(d!==1?'s':'')+' pending'; w.appendChild(el); }
+  } else if(r.status==='converted'){
+    w.appendChild(chip('background:#D9EAD9;color:#14503A','✅ Lead Closed'));
+    if(phone){ w.appendChild(link('https://wa.me/'+phone+'?text='+encodeURIComponent('Hi '+(r.customer_name||'')+'! Thank you for choosing CustomPrintz. Could you share a quick review? ⭐'),'background:var(--warm);color:var(--marigold-dark)','⭐ Ask Review')); w.appendChild(link('https://wa.me/'+phone+'?text='+encodeURIComponent('Hi '+(r.customer_name||'')+', would you like to reorder? Special rates for repeat customers!'),'background:#E4EFDD;color:#2F5A2A','🔁 Reorder')); }
+  } else if(r.status==='auto_resolved'){
+    w.appendChild(chip('background:#E4EFDD;color:#2F5A2A','⚡ Handled in '+r.response_time_sec+'s'));
+    if(phone&&r.channel==='whatsapp') w.appendChild(link('https://wa.me/'+phone,'background:var(--warm);color:var(--muted)','💬 View Chat'));
+  } else if(r.status==='lost'){
+    w.appendChild(chip('background:#F3DED9;color:#8A2A22','✗ Lost'));
+    if(phone) w.appendChild(link('https://wa.me/'+phone+'?text='+encodeURIComponent('Hi '+(r.customer_name||'')+', we\'ve improved our offerings — would you like an updated quote?'),'background:var(--marigold);color:#fff','🔄 Retry'));
+  } else {
+    const b=chip('background:var(--alert);color:#fff','🔴 Needs Response'); b.classList.add('pulse'); w.appendChild(b);
+    if(phone) w.appendChild(link('https://wa.me/'+phone,'background:var(--wa);color:#fff','💬 Respond'));
+  }
+  return w;
+}
+
+function buildLossSummary(leads){
+  const box=document.createElement('div'); box.className='mx-4 mb-4 rounded-xl p-4'; box.style.cssText='background:#F6E7E2;border:1px solid #E4C4BC';
+  const t=document.createElement('div'); t.className='font-bold text-sm mb-2'; t.style.color='#8A2A22'; t.textContent='📊 Loss Analysis Summary'; box.appendChild(t);
+  const counts={}; let lostRev=0;
+  leads.forEach(r=>{ if(r.loss_reason){ const k=r.loss_reason.split(' — ')[0]||r.loss_reason; counts[k]=(counts[k]||0)+1; } if(r.quote_amount) lostRev+=r.quote_amount; });
+  const rev=document.createElement('div'); rev.className='text-xs mb-2 font-semibold'; rev.style.color='#8A2A22'; rev.textContent='💰 Revenue lost: '+inr(lostRev); box.appendChild(rev);
+  Object.entries(counts).sort((a,b)=>b[1]-a[1]).forEach(([reason,c])=>{ const row=document.createElement('div'); row.className='flex justify-between text-xs py-1'; row.style.borderBottom='1px solid #E4C4BC'; const l=document.createElement('span'); l.style.color='#8A2A22'; l.textContent=reason; const v=document.createElement('span'); v.className='font-bold'; v.style.color='#6E1E18'; v.textContent=c+'x'; row.append(l,v); box.appendChild(row); });
+  return box;
+}
+
+// ── Dashboard ──
+function loadDashboard(){
+  const d=apiDashboard();
+  const el=document.getElementById('dashboard-content'); el.textContent='';
+
+  function makeStatCard(s){
+    const card=document.createElement('button'); card.className='stat-card bg-white rounded-xl border p-3 text-left w-full'; card.style.cssText='border:1px solid var(--line);box-shadow:0 1px 2px rgba(42,27,6,.05)';
+    const top=document.createElement('div'); top.className='flex items-center justify-between';
+    const icon=document.createElement('div'); icon.className='text-base'; icon.textContent=s.icon;
+    top.appendChild(icon);
+    const num=document.createElement('div'); num.className='text-2xl font-extrabold mt-1 '+(s.color||''); num.textContent=s.val;
+    const lbl=document.createElement('div'); lbl.className='text-[10px] font-semibold uppercase tracking-wide'; lbl.style.color='var(--muted)'; lbl.textContent=s.label;
+    card.append(top,num,lbl);
+    if(s.sub){ const sub=document.createElement('div'); sub.className='text-[9px] mt-0.5'; sub.style.color='var(--muted)'; sub.textContent=s.sub; card.appendChild(sub); }
+    const hint=document.createElement('div'); hint.className='card-hint'; hint.textContent='View details →'; card.appendChild(hint);
+    if(s.leads) card.addEventListener('click',()=>openStatModal(s.label,s.leads()));
+    return card;
+  }
+
+  const g1=document.createElement('div'); g1.className='grid grid-cols-2 md:grid-cols-4 gap-3 mb-3';
+  [{val:d.total,label:'Total Enquiries',color:'text-blue-500',icon:'📊',leads:()=>apiLeads()},
+   {val:d.auto_resolved+' ('+d.auto_rate+'%)',label:'Auto-Resolved',color:'text-green-500',icon:'⚡',leads:()=>apiLeadsFilter({status:'auto_resolved'})},
+   {val:d.converted,label:'Converted',color:'text-amber-500',icon:'✅',leads:()=>apiLeadsFilter({status:'converted'})},
+   {val:d.unattended,label:'Unattended',color:'text-red-500',icon:'⚠️',leads:()=>apiLeadsFilter({attended:0})}
+  ].forEach(s=>g1.appendChild(makeStatCard(s))); el.appendChild(g1);
+
+  const wa=d.by_channel.whatsapp||0, em=d.by_channel.email||0, ph=d.by_channel.phone||0;
+  const g2=document.createElement('div'); g2.className='grid grid-cols-2 md:grid-cols-4 gap-3 mb-3';
+  [{val:wa,label:'WhatsApp',color:'text-green-600',icon:'💬',sub:Math.round(wa/d.total*100)+'% of total',leads:()=>apiLeadsFilter({channel:'whatsapp'})},
+   {val:em,label:'Email',color:'text-blue-600',icon:'✉️',sub:Math.round(em/d.total*100)+'% of total',leads:()=>apiLeadsFilter({channel:'email'})},
+   {val:ph,label:'Phone Calls',color:'text-purple-600',icon:'📞',sub:Math.round(ph/d.total*100)+'% of total',leads:()=>apiLeadsFilter({channel:'phone'})},
+   {val:inr(Math.round(d.revenue.converted/1000))+'K',label:'Revenue Won',color:'text-emerald-600',icon:'💰',sub:d.converted+' orders',leads:()=>apiLeadsFilter({status:'converted'})}
+  ].forEach(s=>g2.appendChild(makeStatCard(s))); el.appendChild(g2);
+
+  const g3=document.createElement('div'); g3.className='grid grid-cols-2 md:grid-cols-4 gap-3 mb-5';
+  [{val:d.by_status.quoted||0,label:'Quotes Pending',color:'text-amber-500',icon:'📝',sub:inr(Math.round(d.revenue.pending/1000))+'K pipeline',leads:()=>apiLeadsFilter({status:'quoted'})},
+   {val:d.by_status.follow_up||0,label:'Follow-ups Due',color:'text-blue-500',icon:'🔄',sub:'Need attention',leads:()=>apiLeadsFilter({status:'follow_up'})},
+   {val:d.custom_requests,label:'Custom Requests',color:'text-purple-600',icon:'🎨',sub:'Design team',leads:()=>apiLeadsFilter({is_custom:1})},
+   {val:d.lost,label:'Lost Leads',color:'text-red-500',icon:'💔',sub:d.conversion_rate+'% conversion',leads:()=>apiLeadsFilter({status:'lost'})}
+  ].forEach(s=>g3.appendChild(makeStatCard(s))); el.appendChild(g3);
+
+  // Mid row: donut + status + top products
+  const mid=document.createElement('div'); mid.className='grid grid-cols-1 md:grid-cols-3 gap-4 mb-6';
+  const cardBox=(title)=>{ const c=document.createElement('div'); c.className='bg-white rounded-xl border p-4'; c.style.cssText='border:1px solid var(--line);box-shadow:0 1px 2px rgba(42,27,6,.05)'; const h=document.createElement('h3'); h.className='text-sm font-bold mb-3'; h.style.color='var(--ink)'; h.textContent=title; c.appendChild(h); return c; };
+
+  const chCard=cardBox('Enquiries by Channel');
+  const donutWrap=document.createElement('div'); donutWrap.className='flex items-center justify-center mb-4 flex-wrap gap-2';
+  const donut=document.createElement('div'); donut.className='donut-chart';
+  const waPct=d.total?Math.round(wa/d.total*100):0, emPct=d.total?Math.round(em/d.total*100):0, phPct=100-waPct-emPct;
+  const emEnd=waPct+emPct;
+  donut.style.background='conic-gradient(#1C7A55 0% '+waPct+'%, #E8851E '+waPct+'% '+emEnd+'%, #7A8C3F '+emEnd+'% 100%)';
+  const hole=document.createElement('div'); hole.className='donut-hole'; const hn=document.createElement('div'); hn.className='text-xl font-extrabold'; hn.style.cssText="font-family:'Fraunces',serif;color:var(--ink)"; hn.textContent=d.total; const hl=document.createElement('div'); hl.className='text-[9px]'; hl.style.color='var(--muted)'; hl.textContent='Total'; hole.append(hn,hl); donut.appendChild(hole); donutWrap.appendChild(donut);
+  const legend=document.createElement('div'); legend.className='donut-legend';
+  [{c:'#1C7A55',l:'WhatsApp',p:waPct,n:wa},{c:'#E8851E',l:'Email',p:emPct,n:em},{c:'#7A8C3F',l:'Phone',p:phPct,n:ph}].forEach(x=>{ const it=document.createElement('div'); it.className='donut-legend-item'; const dot=document.createElement('div'); dot.className='donut-legend-dot'; dot.style.background=x.c; const s=document.createElement('span'); s.textContent=x.l+' '+x.p+'% ('+x.n+')'; it.append(dot,s); legend.appendChild(it); });
+  donutWrap.appendChild(legend); chCard.appendChild(donutWrap);
+  const chColors={whatsapp:'#1C7A55',email:'#E8851E',phone:'#7A8C3F'};
+  const chLabelMap={whatsapp:'WhatsApp',email:'Email',phone:'Phone'};
+  for(const [ch,count] of Object.entries(d.by_channel)){ const pct=Math.round(count/d.total*100); const row=document.createElement('div'); row.className='mb-2'; const hd=document.createElement('div'); hd.className='flex justify-between text-xs mb-0.5'; const l=document.createElement('span'); l.className='font-medium'; l.style.color='var(--muted)'; l.textContent=chLabelMap[ch]||ch; const v=document.createElement('span'); v.className='font-bold'; v.style.color='var(--ink)'; v.textContent=count+' ('+pct+'%)'; hd.append(l,v); const track=document.createElement('div'); track.className='h-2 rounded-full overflow-hidden'; track.style.background='var(--warm)'; const fill=document.createElement('div'); fill.className='h-full rounded-full channel-bar'; fill.style.cssText='width:'+pct+'%;background:'+(chColors[ch]||'#999'); track.appendChild(fill); row.append(hd,track); chCard.appendChild(row); }
+  mid.appendChild(chCard);
+
+  const stCard=cardBox('Lead Status');
+  const stColors={auto_resolved:'#1C7A55',converted:'#14503A',quoted:'#E8851E',follow_up:'#7A8C3F','new':'#B8A98C',lost:'#B23A2E',escalated:'#C96910'};
+  Object.entries(d.by_status).sort((a,b)=>b[1]-a[1]).forEach(([st,count])=>{ const pct=Math.round(count/d.total*100); const row=document.createElement('div'); row.className='mb-2'; const hd=document.createElement('div'); hd.className='flex justify-between text-xs mb-0.5'; const l=document.createElement('span'); l.className='font-medium'; l.style.color='var(--muted)'; l.textContent=st.replace('_',' '); const v=document.createElement('span'); v.className='font-bold'; v.style.color='var(--ink)'; v.textContent=count; hd.append(l,v); const track=document.createElement('div'); track.className='h-2 rounded-full overflow-hidden'; track.style.background='var(--warm)'; const fill=document.createElement('div'); fill.className='h-full rounded-full'; fill.style.cssText='width:'+pct+'%;background:'+(stColors[st]||'#B8A98C'); track.appendChild(fill); row.append(hd,track); stCard.appendChild(row); });
+  mid.appendChild(stCard);
+
+  const tpCard=cardBox('Top Products Asked');
+  const maxC=d.by_category.length?d.by_category[0].count:1;
+  const barColors=['#E8851E','#14503A','#7A8C3F','#C96910','#1C7A55','#B23A2E','#938771'];
+  d.by_category.forEach((p,i)=>{ const pct=Math.round(p.count/maxC*100); const row=document.createElement('div'); row.className='hbar-row'; const label=document.createElement('div'); label.className='hbar-label'; label.textContent=p.name; label.title=p.name; const track=document.createElement('div'); track.className='hbar-track'; const fill=document.createElement('div'); fill.className='hbar-fill'; fill.style.background=barColors[i%barColors.length]; fill.style.width='0%'; setTimeout(()=>{fill.style.width=pct+'%';},100+i*80); track.appendChild(fill); const c=document.createElement('div'); c.className='hbar-count'; c.textContent=p.count; row.append(label,track,c); tpCard.appendChild(row); });
+  mid.appendChild(tpCard); el.appendChild(mid);
+
+  // Bottom: revenue + loss reasons
+  const bot=document.createElement('div'); bot.className='grid grid-cols-1 md:grid-cols-2 gap-4';
+  const revCard=cardBox('Revenue Overview');
+  const revGrid=document.createElement('div'); revGrid.className='grid grid-cols-2 gap-3';
+  [{val:inr(Math.round(d.revenue.converted/1000))+'K',label:'Orders Won',bg:'#EEF3E4',tc:'var(--forest)'},
+   {val:inr(Math.round(d.revenue.pending/1000))+'K',label:'Quotes Pending',bg:'var(--warm)',tc:'var(--marigold-dark)'},
+   {val:d.avg_response_sec+'s',label:'Avg Response',bg:'#E9EFE9',tc:'var(--forest-bright)'},
+   {val:d.custom_requests,label:'Custom Requests',bg:'#F6E7E2',tc:'var(--alert)'}
+  ].forEach(r=>{ const box=document.createElement('div'); box.className='rounded-lg p-3 text-center'; box.style.background=r.bg; const n=document.createElement('div'); n.className='text-xl font-extrabold'; n.style.cssText="font-family:'Fraunces',serif;color:"+r.tc; n.textContent=r.val; const l=document.createElement('div'); l.className='text-[10px] mt-0.5'; l.style.color='var(--muted)'; l.textContent=r.label; box.append(n,l); revGrid.appendChild(box); });
+  revCard.appendChild(revGrid); bot.appendChild(revCard);
+
+  const lrCard=cardBox('Why Leads Were Lost');
+  if(d.loss_reasons.length===0){ const p=document.createElement('p'); p.className='text-xs'; p.style.color='var(--muted)'; p.textContent='No lost leads yet'; lrCard.appendChild(p); }
+  else d.loss_reasons.forEach(r=>{ const row=document.createElement('div'); row.className='flex justify-between text-xs py-1'; row.style.borderBottom='1px solid var(--line)'; const l=document.createElement('span'); l.style.color='var(--muted)'; l.textContent=r.reason; const v=document.createElement('span'); v.className='font-bold'; v.style.color='var(--alert)'; v.textContent=r.count; row.append(l,v); lrCard.appendChild(row); });
+  bot.appendChild(lrCard); el.appendChild(bot);
+}
+
+// ── Customer + conversation state ──
+let waCustomer={name:'',phone:'',onboarded:false};
+let waOnboardStep=0;
+let lastShownItems=[], lastShownType='', lastLeadId='';
+let waFlow=null; // active guided step: {step:'color'|'quantity'|'delivery', ...} so typed replies advance the flow, not just taps
+
+function initWhatsApp(){
+  const el=document.getElementById('whatsapp-content');
+  if(el.children.length>0) return;
+  const wrapper=document.createElement('div'); wrapper.className='max-w-md mx-auto';
+
+  const phone=document.createElement('div'); phone.className='rounded-[2.5rem] p-[3px] relative'; phone.style.cssText='background:#0c0c0c;box-shadow:0 25px 60px rgba(42,27,6,.35),inset 0 0 0 2px #444';
+  const inner=document.createElement('div'); inner.className='rounded-[2.3rem] overflow-hidden relative'; inner.style.background='#0c0c0c';
+
+  // Status bar
+  const sb=document.createElement('div'); sb.className='px-6 pt-2 pb-1 flex items-center justify-between text-white text-[11px] font-medium'; sb.style.background='#075E54';
+  const sbL=document.createElement('div'); sbL.className='flex items-center'; const tS=document.createElement('span'); tS.className='font-semibold text-[13px]'; const n=new Date(); tS.textContent=n.getHours()+':'+String(n.getMinutes()).padStart(2,'0'); sbL.appendChild(tS);
+  const sbC=document.createElement('div'); const notch=document.createElement('div'); notch.className='w-[88px] h-[20px] rounded-b-2xl'; notch.style.background='#0c0c0c'; sbC.appendChild(notch);
+  const sbR=document.createElement('div'); sbR.className='flex items-center gap-1.5'; const sig=document.createElement('span'); sig.textContent='●●●●'; sig.style.cssText='letter-spacing:-2px;font-size:8px'; const wifi=document.createElement('span'); wifi.textContent='📶'; wifi.style.fontSize='9px'; const bat=document.createElement('span'); bat.textContent='🔋'; bat.style.fontSize='11px'; sbR.append(sig,wifi,bat);
+  sb.append(sbL,sbC,sbR);
+
+  // WhatsApp header
+  const hdr=document.createElement('div'); hdr.className='px-3 py-2 flex items-center gap-2.5 text-white'; hdr.style.background='#075E54';
+  const back=document.createElement('span'); back.className='text-lg opacity-90'; back.textContent='‹';
+  const av=document.createElement('div'); av.className='w-9 h-9 rounded-full flex items-center justify-center font-bold text-xs'; av.style.cssText='background:#128C7E;color:#fff'; av.textContent='CP';
+  const info=document.createElement('div'); info.className='flex-1 min-w-0'; const nm=document.createElement('h4'); nm.className='font-semibold text-[13px] leading-tight'; nm.textContent='CustomPrintz'; const stt=document.createElement('p'); stt.id='wa-header-status'; stt.className='text-[10px] opacity-80 leading-tight'; stt.textContent='online'; info.append(nm,stt);
+  const icons=document.createElement('div'); icons.className='flex items-center gap-4 opacity-90 text-[15px]'; ['📹','📞','⋮'].forEach(t=>{ const s=document.createElement('span'); s.textContent=t; icons.appendChild(s); });
+  hdr.append(back,av,info,icons);
+
+  // Chat area
+  const chatBg=document.createElement('div'); chatBg.className='wa-wallpaper relative';
+  const chat=document.createElement('div'); chat.id='wa-chat'; chat.className='p-3 min-h-[440px] max-h-[440px] overflow-y-auto space-y-1.5'; chatBg.appendChild(chat);
+
+  // Input bar
+  const bar=document.createElement('div'); bar.className='px-2 py-1.5 flex gap-1.5 items-end'; bar.style.background='#F0F0F0';
+  const irow=document.createElement('div'); irow.className='flex-1 flex items-center bg-white rounded-full px-2 py-1 gap-1';
+  const emo=document.createElement('span'); emo.className='text-[18px] opacity-50 px-1'; emo.textContent='😊';
+  const input=document.createElement('input'); input.id='wa-input'; input.type='text'; input.placeholder='Type a message'; input.className='flex-1 bg-transparent text-sm outline-none py-1.5 px-1'; input.style.color='#111'; input.addEventListener('keypress',e=>{ if(e.key==='Enter') sendWA(); });
+  const clip=document.createElement('span'); clip.className='text-[16px] opacity-50 px-1'; clip.textContent='📎';
+  irow.append(emo,input,clip);
+  const send=document.createElement('button'); send.setAttribute('aria-label','Send'); send.className='w-10 h-10 rounded-full flex items-center justify-center text-white text-lg flex-shrink-0'; send.style.background='#25D366'; send.textContent='➤'; send.addEventListener('click',sendWA);
+  bar.append(irow,send);
+
+  inner.append(sb,hdr,chatBg,bar); phone.appendChild(inner); wrapper.appendChild(phone);
+
+  // Quick-try controls (demo helper, styled as ledger chips)
+  const tryDiv=document.createElement('div'); tryDiv.className='mt-4 text-center';
+  const tl=document.createElement('p'); tl.className='text-xs mb-2'; tl.style.color='var(--muted)'; tl.textContent='Tap a sample message (finish the name + number prompts first):'; tryDiv.appendChild(tl);
+  const bw=document.createElement('div'); bw.className='flex flex-wrap gap-1.5 justify-center';
+  ['Round neck t-shirt rate','50 polo t-shirts for office','100 coffee mugs for Diwali','3D letters for restaurant front','What is your delivery time?','Do you give GST bill?'].forEach(m=>{ const b=document.createElement('button'); b.className='text-xs px-3 py-1 rounded-full'; b.style.cssText='background:var(--warm);border:1px solid #E7C489;color:var(--marigold-dark)'; b.textContent=m; b.addEventListener('click',()=>{ if(!waCustomer.onboarded) return; document.getElementById('wa-input').value=m; sendWA(); }); bw.appendChild(b); });
+  tryDiv.appendChild(bw); wrapper.appendChild(tryDiv); el.appendChild(wrapper);
+
+  startOnboarding();
+}
+
+function startOnboarding(){
+  waOnboardStep=0; waCustomer={name:'',phone:'',onboarded:false};
+  const chat=document.getElementById('wa-chat');
+  const chip=document.createElement('div'); chip.className='text-center my-2'; const ci=document.createElement('span'); ci.className='text-[10px] px-3 py-1 rounded-lg inline-block'; ci.style.cssText='background:#D8EAD3;color:#3a5a34'; ci.textContent='TODAY'; chip.appendChild(ci); chat.appendChild(chip);
+  const enc=document.createElement('div'); enc.className='text-center my-2'; const ei=document.createElement('span'); ei.className='text-[9px] px-3 py-1 rounded-lg inline-block'; ei.style.cssText='background:#FCF4CB;color:#7a6a3a'; ei.textContent='🔒 Messages are end-to-end encrypted.'; enc.appendChild(ei); chat.appendChild(enc);
+  setTimeout(()=>addBotBubble('Welcome to CustomPrintz! 👋\n\nBefore we start, may I know your name?'),500);
+}
+
+function handleOnboarding(msg){
+  if(waOnboardStep===0){ waCustomer.name=msg.trim(); waOnboardStep=1; addSentBubble(msg); showTypingIndicator(); setTimeout(()=>{ hideTypingIndicator(); playReceiveSound(); addBotBubble('Nice to meet you, '+esc(waCustomer.name)+'! 😊\n\nCould you share your phone number? (for order updates & quotes)'); },800); return true; }
+  if(waOnboardStep===1){ waCustomer.phone=msg.trim(); waOnboardStep=2; waCustomer.onboarded=true; addSentBubble(msg); showTypingIndicator(); setTimeout(()=>{ hideTypingIndicator(); playReceiveSound(); lastShownItems=[{label:'Round Neck T-Shirts',query:'round neck t-shirt'},{label:'Polo T-Shirts',query:'polo t-shirt'},{label:'Hoodies & Sweatshirts',query:'hoodie sweatshirt'},{label:'Corporate Gifting',query:'corporate gifting'}]; lastShownType='menu'; addBotBubble('Thank you, '+esc(waCustomer.name)+'! 🙏\n\nI can help with:\n1️⃣ Round Neck T-Shirts 👕\n2️⃣ Polo T-Shirts 👔\n3️⃣ Hoodies & Sweatshirts 🧥\n4️⃣ Corporate Gifting 🎁\n    (Caps, Mugs, Bags, Stickers & more)\n\nReply with a number (1-4) or type your requirement!'); },1000); return true; }
+  return false;
+}
+
+// ── Bubble helpers (authentic WhatsApp with tails) ──
+function addSentBubble(text){
+  const chat=document.getElementById('wa-chat'); const wrap=document.createElement('div'); wrap.className='flex justify-end mb-0.5';
+  const b=document.createElement('div'); b.className='chat-bubble wa-bubble-out max-w-[80%] rounded-lg rounded-tr-none px-2.5 py-1.5 text-[13px] leading-relaxed relative'; b.style.cssText='background:#DCF8C6;color:#111b21;box-shadow:0 1px 1px rgba(0,0,0,.13)';
+  const t=document.createElement('span'); t.textContent=text; b.appendChild(t);
+  const meta=document.createElement('span'); meta.className='flex items-center gap-0.5 float-right mt-1 ml-2'; const tm=document.createElement('span'); tm.className='text-[10px]'; tm.style.color='#667781'; tm.textContent=formatTime(); const tk=document.createElement('span'); tk.className='tick-grey'; tk.textContent='✓'; meta.append(tm,tk); b.appendChild(meta);
+  b._tickEl=tk; wrap.appendChild(b); chat.appendChild(wrap); smoothScroll(chat); playSendSound(); return b;
+}
+function addBotBubble(text){
+  const chat=document.getElementById('wa-chat'); const wrap=document.createElement('div'); wrap.className='flex justify-start mb-0.5';
+  const b=document.createElement('div'); b.className='chat-bubble wa-bubble-in max-w-[80%] bg-white rounded-lg rounded-tl-none px-2.5 py-1.5 text-[13px] leading-relaxed relative'; b.style.cssText='color:#111b21;box-shadow:0 1px 1px rgba(0,0,0,.13)';
+  text.split('\n').forEach((line,i)=>{ if(i>0) b.appendChild(document.createElement('br')); const s=document.createElement('span'); s.textContent=line; b.appendChild(s); });
+  const meta=document.createElement('span'); meta.className='float-right mt-1 ml-2'; const tm=document.createElement('span'); tm.className='text-[10px]'; tm.style.color='#667781'; tm.textContent=formatTime(); meta.appendChild(tm); b.appendChild(meta);
+  wrap.appendChild(b); chat.appendChild(wrap); smoothScroll(chat); return b;
+}
+function addBotBubbleElement(element, wide){
+  const chat=document.getElementById('wa-chat'); const wrap=document.createElement('div'); wrap.className='flex justify-start mb-0.5';
+  const b=document.createElement('div'); b.className='chat-bubble wa-bubble-in bg-white rounded-lg rounded-tl-none px-2.5 py-1.5 text-[13px] leading-relaxed relative '+(wide?'max-w-[94%]':'max-w-[86%]'); b.style.cssText='color:#111b21;box-shadow:0 1px 1px rgba(0,0,0,.13)';
+  b.appendChild(element);
+  const meta=document.createElement('div'); meta.className='text-right mt-0.5'; const tm=document.createElement('span'); tm.className='text-[10px]'; tm.style.color='#667781'; tm.textContent=formatTime(); meta.appendChild(tm); b.appendChild(meta);
+  wrap.appendChild(b); chat.appendChild(wrap); smoothScroll(chat); return b;
+}
+function smoothScroll(el){ setTimeout(()=>{ el.scrollTo({top:el.scrollHeight,behavior:'smooth'}); },50); }
+
+let typingEl=null;
+function showTypingIndicator(){ const chat=document.getElementById('wa-chat'); const hs=document.getElementById('wa-header-status'); if(hs) hs.textContent='typing…'; const wrap=document.createElement('div'); wrap.className='flex justify-start mb-0.5'; wrap.id='wa-typing-wrap'; const b=document.createElement('div'); b.className='wa-bubble-in max-w-[75%] bg-white rounded-lg rounded-tl-none px-3 py-2'; b.style.boxShadow='0 1px 1px rgba(0,0,0,.13)'; const dots=document.createElement('div'); dots.className='typing-dots'; for(let i=0;i<3;i++) dots.appendChild(document.createElement('span')); b.appendChild(dots); wrap.appendChild(b); chat.appendChild(wrap); smoothScroll(chat); typingEl=wrap; }
+function hideTypingIndicator(){ const hs=document.getElementById('wa-header-status'); if(hs) hs.textContent='online'; if(typingEl){ typingEl.remove(); typingEl=null; } const ex=document.getElementById('wa-typing-wrap'); if(ex) ex.remove(); }
+function upgradeTicks(b){ if(b&&b._tickEl){ b._tickEl.className='tick-blue'; b._tickEl.textContent='✓✓'; } }
+function calcTypingDelay(txt,hasProd){ if(hasProd) return 1400; if(!txt) return 800; const l=txt.length; if(l<80) return 800; if(l<200) return 1000; return 1400; }
+
+function sendWA(){
+  const input=document.getElementById('wa-input'); const msg=input.value.trim(); if(!msg) return; input.value='';
+  if(!waCustomer.onboarded){ handleOnboarding(msg); return; }
+  if(waFlow){ handleFlowInput(msg); return; }
+  const num=parseInt(msg,10);
+  if(!isNaN(num)&&num>=1&&lastShownItems.length>0&&num<=lastShownItems.length){
+    const sel=lastShownItems[num-1];
+    if(lastShownType==='products'){ const sb=addSentBubble(msg); setTimeout(()=>upgradeTicks(sb),300); if(sel.colors&&sel.colors.length) startColorSelection(sel,lastLeadId); else startQuoteFlow(sel.name,sel.price_range,sel.moq,lastLeadId); return; }
+    if(lastShownType==='menu'){ const sb=addSentBubble(msg); showTypingIndicator(); const res=apiChat(sel.query,'whatsapp',waCustomer.name,waCustomer.phone); const delay=calcTypingDelay(res.text,res.products.length>0); setTimeout(()=>{ hideTypingIndicator(); upgradeTicks(sb); playReceiveSound(); if(res.lead_id){ incrementNotifBadge('dashboard'); incrementNotifBadge('leads'); } renderBotResponse(res); },delay); return; }
+  }
+  const sb=addSentBubble(msg); showTypingIndicator();
+  const res=apiChat(msg,'whatsapp',waCustomer.name,waCustomer.phone);
+  const delay=calcTypingDelay(res.text,res.products.length>0);
+  setTimeout(()=>{
+    hideTypingIndicator(); upgradeTicks(sb); playReceiveSound();
+    if(res.lead_id){ incrementNotifBadge('dashboard'); incrementNotifBadge('leads'); }
+    if(res.type==='escalation'){
+      const content=document.createElement('div'); const tag=document.createElement('span'); tag.className='inline-block text-white text-[9px] px-1.5 py-0.5 rounded font-semibold mb-1'; tag.style.background='var(--marigold)'; tag.textContent='ESCALATED TO TEAM'; content.appendChild(tag); content.appendChild(document.createElement('br')); const t=document.createElement('span'); t.textContent=res.text+' Our design team has been alerted and will contact you shortly. Ref: '+res.lead_id; content.appendChild(t);
+      const wrap=document.createElement('div'); wrap.className='flex justify-start mb-0.5'; const bub=document.createElement('div'); bub.className='chat-bubble wa-bubble-in max-w-[88%] rounded-lg rounded-tl-none px-2.5 py-1.5 text-[13px]'; bub.style.cssText='background:#FFF7E8;border-left:3px solid var(--marigold);color:#3a2f18;box-shadow:0 1px 1px rgba(0,0,0,.1)'; bub.appendChild(content); const meta=document.createElement('div'); meta.className='text-right mt-0.5'; const tm=document.createElement('span'); tm.className='text-[10px]'; tm.style.color='#8a7f66'; tm.textContent=formatTime(); meta.appendChild(tm); bub.appendChild(meta); wrap.appendChild(bub); document.getElementById('wa-chat').appendChild(wrap); smoothScroll(document.getElementById('wa-chat'));
+    } else { renderBotResponse(res); }
+  },delay);
+}
+
+function renderBotResponse(res){
+  const content=document.createElement('div'); const t=document.createElement('span'); t.textContent=res.text; content.appendChild(t);
+  if(res.products&&res.products.length>0){
+    waFlow=null; lastShownItems=res.products.map(p=>({...p})); lastShownType='products'; lastLeadId=res.lead_id;
+    const hint=document.createElement('div'); hint.className='text-[11px] font-medium mt-2 mb-1'; hint.style.color='#075E54'; hint.textContent='👇 Tap or reply with a number (1-'+res.products.length+') to select:'; content.appendChild(hint);
+    res.products.forEach((p,idx)=>{
+      const card=document.createElement('div'); card.className='wa-product-card';
+      if(p.image){ const iw=document.createElement('div'); iw.className='mb-1.5 rounded overflow-hidden'; const img=document.createElement('img'); img.src=p.image; img.alt=p.name; img.loading='lazy'; img.className='w-full h-24 object-cover rounded'; iw.appendChild(img); card.appendChild(iw); }
+      const top=document.createElement('div'); top.className='flex items-start gap-2';
+      const nb=document.createElement('div'); nb.className='flex-shrink-0 w-6 h-6 rounded-full text-white text-[11px] font-bold flex items-center justify-center mt-0.5'; nb.style.background='#075E54'; nb.textContent=(idx+1);
+      const nw=document.createElement('div'); nw.className='flex-1'; const nm=document.createElement('div'); nm.className='font-semibold text-[12px]'; nm.style.color='#111'; nm.textContent=(p.icon||'')+' '+p.name; const sp=document.createElement('div'); sp.className='text-[10px] mt-0.5'; sp.style.color='#667781'; sp.textContent=p.specs+' | MOQ: '+p.moq; nw.append(nm,sp);
+      const pw=document.createElement('div'); pw.className='text-right flex-shrink-0 ml-2'; const pr=document.createElement('div'); pr.className='text-[13px] font-bold'; pr.style.color='#128C7E'; pr.textContent=p.price_range; pw.appendChild(pr);
+      top.append(nb,nw,pw); card.appendChild(top);
+      if(p.colors&&p.colors.length){ const cw=document.createElement('div'); cw.className='mt-1.5 pt-1 border-t'; cw.style.borderColor='#f0f0f0'; const cl=document.createElement('div'); cl.className='text-[9px] mb-1'; cl.style.color='#667781'; cl.textContent='Available Colors:'; cw.appendChild(cl); const cr=document.createElement('div'); cr.className='flex gap-1 flex-wrap'; const cm={'White':'#FFFFFF','Black':'#1a1a1a','Navy':'#1e3a5f','Charcoal Grey':'#4a4a4a','Grey Melange':'#9ca3af'}; p.colors.forEach(c=>{ const d=document.createElement('div'); d.className='flex items-center gap-0.5 rounded-full px-1.5 py-0.5'; d.style.background='#f6f6f6'; const ci=document.createElement('div'); ci.style.cssText='width:10px;height:10px;border-radius:50%;background:'+(cm[c]||'#ccc')+';border:'+(c==='White'?'1px solid #ddd':'none'); const cn=document.createElement('span'); cn.className='text-[8px]'; cn.style.color='#555'; cn.textContent=c; d.append(ci,cn); cr.appendChild(d); }); cw.appendChild(cr); card.appendChild(cw); }
+      const sel=document.createElement('div'); sel.className='mt-1.5 pt-1.5 border-t text-center text-[11px] font-semibold'; sel.style.cssText='border-color:#f0f0f0;color:#075E54'; sel.textContent='Reply '+(idx+1)+' or tap to select →'; card.appendChild(sel);
+      card.addEventListener('click',()=>{ if(p.colors&&p.colors.length) startColorSelection(p,res.lead_id); else startQuoteFlow(p.name,p.price_range,p.moq,res.lead_id); });
+      content.appendChild(card);
+    });
+  } else { lastShownItems=[]; lastShownType=''; }
+  const ref=document.createElement('div'); ref.className='text-[9px] text-right mt-1'; ref.style.color='#8a9299'; ref.textContent='Ref: '+res.lead_id; content.appendChild(ref);
+  addBotBubbleElement(content);
+}
+
+// ── Quote flow ──
+// Route a typed reply to the active guided step so the customer can type
+// colour / quantity / delivery instead of only tapping the buttons.
+function handleFlowInput(msg){
+  const f=waFlow;
+  if(f.step==='color'){
+    const colors=f.product.colors||[];
+    const n=parseInt(msg,10);
+    let c=null;
+    if(!isNaN(n)&&n>=1&&n<=colors.length) c=colors[n-1];
+    else c=colors.find(x=>x.toLowerCase()===msg.toLowerCase()) || (msg.length>=3 ? colors.find(x=>x.toLowerCase().includes(msg.toLowerCase())) : null);
+    if(!c){ addSentBubble(msg); setTimeout(()=>addBotBubble('Please pick a colour — tap one above or reply with its number (1-'+colors.length+').'),300); return; }
+    waFlow=null;
+    addSentBubble(c);
+    setTimeout(()=>{ playReceiveSound(); addBotBubble('Selected: '+f.product.name+' in '+c+'. Now let\'s get your quantity!'); setTimeout(()=>startQuoteFlow(f.product.name+' ('+c+')',f.product.price_range,f.product.moq,f.leadId),300); },500);
+    return;
+  }
+  if(f.step==='quantity'){
+    const q=parseInt(msg.replace(/[^\d]/g,''),10);
+    if(isNaN(q)||q<=0){ addSentBubble(msg); setTimeout(()=>addBotBubble('Please reply with a quantity (a number), or tap one of the options above.'),300); return; }
+    waFlow=null;
+    askDeliveryLocation(f.productName,q,f.unit,f.leadId);
+    return;
+  }
+  if(f.step==='delivery'){
+    waFlow=null;
+    addSentBubble(msg);
+    submitQuote(f.productName,f.quantity,f.unit,f.leadId,msg);
+    return;
+  }
+  waFlow=null;
+}
+
+function startColorSelection(product, leadId){
+  addSentBubble('I want: '+product.name);
+  setTimeout(()=>{ playReceiveSound();
+    const content=document.createElement('div');
+    const msg=document.createElement('span'); msg.textContent='Great choice! '+product.name+' ('+product.price_range+')'; content.appendChild(msg); content.appendChild(document.createElement('br')); content.appendChild(document.createElement('br'));
+    const ask=document.createElement('span'); ask.className='font-semibold'; ask.textContent='Which color would you like?'; content.appendChild(ask);
+    const cm={'White':'#FFFFFF','Black':'#1a1a1a','Navy':'#1e3a5f','Charcoal Grey':'#4a4a4a','Grey Melange':'#9ca3af'};
+    const grid=document.createElement('div'); grid.className='flex flex-wrap gap-1.5 mt-2';
+    product.colors.forEach((c,i)=>{ const btn=document.createElement('button'); btn.className='flex items-center gap-1.5 bg-white border rounded-full px-3 py-1.5 text-[11px] font-semibold'; btn.style.borderColor='#d7ddd3'; const ci=document.createElement('div'); ci.style.cssText='width:14px;height:14px;border-radius:50%;background:'+(cm[c]||'#ccc')+';border:'+(c==='White'?'1.5px solid #ddd':'1.5px solid transparent'); const l=document.createElement('span'); l.textContent=(i+1)+'. '+c; l.style.color='#334155'; btn.append(ci,l); btn.addEventListener('click',()=>{ waFlow=null; addSentBubble(c); setTimeout(()=>{ playReceiveSound(); addBotBubble('Selected: '+product.name+' in '+c+'. Now let\'s get your quantity!'); setTimeout(()=>startQuoteFlow(product.name+' ('+c+')',product.price_range,product.moq,leadId),300); },500); }); grid.appendChild(btn); });
+    content.appendChild(grid);
+    const hint=document.createElement('div'); hint.className='text-[9px] mt-1.5'; hint.style.color='#8a9299'; hint.textContent='Tap a color or reply with its number'; content.appendChild(hint);
+    addBotBubbleElement(content);
+    waFlow={step:'color',product,leadId};
+  },600);
+}
+
+function startQuoteFlow(productName, priceRange, moq, leadId){
+  addSentBubble('I want: '+productName); showTypingIndicator();
+  setTimeout(()=>{ hideTypingIndicator(); playReceiveSound();
+    const content=document.createElement('div');
+    const msg=document.createElement('span'); msg.textContent='Great choice! '+productName+' ('+priceRange+')'; content.appendChild(msg); content.appendChild(document.createElement('br')); content.appendChild(document.createElement('br'));
+    const ask=document.createElement('span'); ask.className='font-semibold'; ask.textContent='How many do you need? Select quantity:'; content.appendChild(ask);
+    const qw=document.createElement('div'); qw.className='flex flex-wrap gap-1.5 mt-2';
+    const moqNum=parseInt(moq,10)||10; const unit=(moq.replace(/[\d\s]/g,'')||'units');
+    [moqNum,moqNum*5,moqNum*10,moqNum*20,moqNum*50].forEach(q=>{ const b=document.createElement('button'); b.className='px-3 py-1.5 rounded-full text-[11px] font-semibold'; b.style.cssText='background:#E7FFDB;border:1px solid #25D366;color:#075E54'; b.textContent=q+' '+unit; b.addEventListener('click',()=>{ waFlow=null; askDeliveryLocation(productName,q,unit,leadId); }); qw.appendChild(b); });
+    const cb=document.createElement('button'); cb.className='px-3 py-1.5 rounded-full text-[11px] font-medium bg-white border'; cb.style.cssText='border-color:#d7ddd3;color:#667781'; cb.textContent='Other qty…'; cb.addEventListener('click',()=>{ const q=prompt('Enter quantity:'); if(q&&parseInt(q,10)>0){ waFlow=null; askDeliveryLocation(productName,parseInt(q,10),unit,leadId); } }); qw.appendChild(cb);
+    const qhint=document.createElement('div'); qhint.className='text-[9px] mt-1.5'; qhint.style.color='#8a9299'; qhint.textContent='Tap an option or reply with a quantity'; content.appendChild(qhint);
+    content.appendChild(qw); addBotBubbleElement(content);
+    waFlow={step:'quantity',productName,unit,leadId};
+  },500);
+}
+
+function askDeliveryLocation(productName, quantity, unit, leadId){
+  addSentBubble(quantity+' '+unit); showTypingIndicator();
+  setTimeout(()=>{ hideTypingIndicator(); playReceiveSound();
+    const content=document.createElement('div'); const ask=document.createElement('span'); ask.className='font-semibold'; ask.textContent='📦 Where should we deliver?'; content.appendChild(ask);
+    const lw=document.createElement('div'); lw.className='flex flex-wrap gap-1.5 mt-2';
+    ['Bangalore','Within Karnataka','Pan-India','Pickup (No Delivery)'].forEach(loc=>{ const b=document.createElement('button'); b.className='px-3 py-1.5 rounded-full text-[11px] font-semibold'; b.style.cssText='background:#E7FFDB;border:1px solid #25D366;color:#075E54'; b.textContent=loc; b.addEventListener('click',()=>{ waFlow=null; addSentBubble(loc); submitQuote(productName,quantity,unit,leadId,loc); }); lw.appendChild(b); });
+    const dhint=document.createElement('div'); dhint.className='text-[9px] mt-1.5'; dhint.style.color='#8a9299'; dhint.textContent='Tap a location or type your city'; content.appendChild(lw); content.appendChild(dhint); addBotBubbleElement(content);
+    waFlow={step:'delivery',productName,quantity,unit,leadId};
+  },600);
+}
+
+function submitQuote(productName, quantity, unit, leadId, deliveryLocation){
+  showTypingIndicator();
+  const res=apiQuote(productName,quantity,unit,leadId);
+  setTimeout(()=>{ hideTypingIndicator(); playReceiveSound();
+    if(res.error){ addBotBubble('Sorry, I could not price that item automatically. Our team will send you a quote shortly.'); return; }
+    const content=document.createElement('div');
+    const tag=document.createElement('span'); tag.className='inline-block text-white text-[9px] px-1.5 py-0.5 rounded font-semibold mb-1.5'; tag.style.background='#128C7E'; tag.textContent='QUOTE GENERATED'; content.appendChild(tag);
+    const qc=document.createElement('div'); qc.className='rounded-lg p-3 my-1.5'; qc.style.cssText='background:#F0FBF4;border:1px solid #BFE6CC';
+    const title=document.createElement('div'); title.className='font-bold text-[13px] border-b pb-1.5 mb-2'; title.style.cssText='color:#111;border-color:#CFEBD8'; title.textContent='📋 CustomPrintz — Quotation'; qc.appendChild(title);
+    const rows=[['Product',res.product],['Quantity',res.quantity+' '+res.unit],['Unit Price','Rs '+res.unit_price+'/'+res.unit]];
+    if(res.discount_pct>0){ rows.push(['Bulk Discount',res.discount_pct+'% off']); rows.push(['Discounted Price','Rs '+res.discounted_price+'/'+res.unit]); }
+    rows.push(['Subtotal',inr(res.subtotal)],['GST (18%)',inr(res.gst)],['Delivery',deliveryLocation||'Standard']);
+    rows.forEach(([l,v])=>{ const r=document.createElement('div'); r.className='flex justify-between text-[11px] py-0.5'; const a=document.createElement('span'); a.style.color='#667781'; a.textContent=l; const b=document.createElement('span'); b.className='font-medium'; b.style.color='#111'; b.textContent=v; r.append(a,b); qc.appendChild(r); });
+    const tr=document.createElement('div'); tr.className='flex justify-between text-[13px] font-bold border-t pt-2 mt-2'; tr.style.borderColor='#BFE6CC'; const tl=document.createElement('span'); tl.style.color='#111'; tl.textContent='TOTAL'; const tv=document.createElement('span'); tv.className='text-[15px]'; tv.style.cssText="color:#14503A;font-family:'Fraunces',serif"; tv.textContent=inr(res.total); tr.append(tl,tv); qc.appendChild(tr);
+    const del=document.createElement('div'); del.className='text-[9px] mt-2 pt-1.5 border-t'; del.style.cssText='color:#8a9299;border-color:#eee'; del.textContent='Delivery: '+res.delivery+' | Quote valid for '+res.validity; qc.appendChild(del);
+    content.appendChild(qc);
+    const actions=document.createElement('div'); actions.className='flex gap-1.5 mt-2';
+    const cbtn=document.createElement('button'); cbtn.className='flex-1 text-white py-2 rounded-lg text-[11px] font-semibold'; cbtn.style.background='#25D366'; cbtn.textContent='✅ Confirm Order'; cbtn.addEventListener('click',()=>confirmOrder(res,deliveryLocation));
+    const nbtn=document.createElement('button'); nbtn.className='flex-1 bg-white border py-2 rounded-lg text-[11px] font-semibold'; nbtn.style.cssText='border-color:#E7C489;color:var(--marigold-dark)'; nbtn.textContent='💬 Negotiate'; nbtn.addEventListener('click',()=>{ addSentBubble('Can you give a better price?'); showTypingIndicator(); setTimeout(()=>{ hideTypingIndicator(); playReceiveSound(); addBotBubble('Price request noted! Our team lead will call you within 30 minutes to discuss the best rate.\n\nRef: '+res.lead_id); },800); });
+    actions.append(cbtn,nbtn); content.appendChild(actions);
+    addBotBubbleElement(content);
+  },1100);
+}
+
+function confirmOrder(quote, deliveryLocation){
+  addSentBubble('Confirm order!');
+  const orderId='CP-ORD-'+Math.floor(10000+Math.random()*90000);
+  const dd=new Date(); dd.setDate(dd.getDate()+5); const deliveryStr=dd.toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'});
+  showTypingIndicator();
+  setTimeout(()=>{ hideTypingIndicator(); playReceiveSound();
+    const c1=document.createElement('div'); const t1=document.createElement('span'); t1.className='inline-block text-white text-[9px] px-1.5 py-0.5 rounded font-semibold mb-1.5'; t1.style.background='var(--marigold)'; t1.textContent='ORDER REVIEW'; c1.appendChild(t1); c1.appendChild(document.createElement('br'));
+    const m1=document.createElement('span'); m1.textContent='Thank you! Your order is being reviewed by our team. You\'ll get confirmation in a few minutes.'; c1.appendChild(m1);
+    const sc=document.createElement('div'); sc.className='rounded-lg p-2.5 my-1.5'; sc.style.cssText='background:#FFF7E8;border:1px solid #F0D9AE'; const st=document.createElement('div'); st.className='font-bold text-[11px] mb-1'; st.style.color='#8A5A12'; st.textContent='⏳ Pending Owner Approval'; sc.appendChild(st);
+    [['Product',quote.product+' x '+quote.quantity+' '+quote.unit],['Total',inr(quote.total)],['Delivery',deliveryLocation||'Standard']].forEach(([l,v])=>{ const r=document.createElement('div'); r.className='flex justify-between text-[10px] py-0.5'; const a=document.createElement('span'); a.style.color='#8a7f66'; a.textContent=l; const b=document.createElement('span'); b.className='font-semibold'; b.style.color='#3a2f18'; b.textContent=v; r.append(a,b); sc.appendChild(r); }); c1.appendChild(sc);
+    addBotBubbleElement(c1);
+
+    setTimeout(()=>{ playReceiveSound();
+      const oa=document.createElement('div'); const ot=document.createElement('span'); ot.className='inline-block text-white text-[9px] px-1.5 py-0.5 rounded font-semibold mb-1.5 pulse'; ot.style.background='var(--alert)'; ot.textContent='🔔 OWNER APPROVAL NEEDED'; oa.appendChild(ot); oa.appendChild(document.createElement('br'));
+      const oc=document.createElement('div'); oc.className='rounded-lg p-3 my-1.5'; oc.style.cssText='background:#F6E7E2;border:1px solid #E4C4BC'; const oct=document.createElement('div'); oct.className='font-bold text-[12px] mb-1.5'; oct.style.color='#8A2A22'; oct.textContent='New Order Request #'+orderId; oc.appendChild(oct);
+      [['Customer',waCustomer.name+' ('+waCustomer.phone+')'],['Product',quote.product],['Quantity',quote.quantity+' '+quote.unit],['Unit Price','Rs '+quote.unit_price],['Discount',quote.discount_pct+'%'],['Total',inr(quote.total)+' (incl. GST)'],['Delivery',deliveryLocation||'Standard'],['Est. Delivery',deliveryStr]].forEach(([l,v])=>{ const r=document.createElement('div'); r.className='flex justify-between text-[10px] py-0.5'; r.style.borderBottom='1px solid #EAD2CB'; const a=document.createElement('span'); a.style.color='#8a6f68'; a.textContent=l; const b=document.createElement('span'); b.className='font-semibold'; b.style.color=(l==='Total'?'#8A2A22':'#3a2018'); b.textContent=v; r.append(a,b); oc.appendChild(r); });
+      const acts=document.createElement('div'); acts.className='flex gap-2 mt-2.5';
+      const ap=document.createElement('button'); ap.className='flex-1 text-white py-2 rounded-lg text-[11px] font-bold'; ap.style.background='#1C7A55'; ap.textContent='✅ Approve';
+      const rj=document.createElement('button'); rj.className='flex-1 text-white py-2 rounded-lg text-[11px] font-bold'; rj.style.background='#B23A2E'; rj.textContent='✕ Reject';
+      const md=document.createElement('button'); md.className='flex-1 text-white py-2 rounded-lg text-[11px] font-bold'; md.style.background='var(--marigold)'; md.textContent='✏️ Modify';
+      ap.addEventListener('click',()=>{ acts.remove(); const ok=document.createElement('div'); ok.className='text-center text-[11px] font-bold mt-2 py-1.5 rounded'; ok.style.cssText='color:#14503A;background:#D9EAD9'; ok.textContent='✅ APPROVED by Owner'; oc.appendChild(ok); setTimeout(()=>{ playReceiveSound(); finalConfirmToCustomer(quote,orderId,deliveryStr,deliveryLocation); },1000); });
+      rj.addEventListener('click',()=>{ acts.remove(); const no=document.createElement('div'); no.className='text-center text-[11px] font-bold mt-2 py-1.5 rounded'; no.style.cssText='color:#8A2A22;background:#F3DED9'; no.textContent='✕ REJECTED by Owner'; oc.appendChild(no); setTimeout(()=>{ playReceiveSound(); addBotBubble('We\'re sorry, our team is unable to process this order at the current price/specs. Our team lead will contact you to discuss alternatives.\n\nRef: '+quote.lead_id); },1000); });
+      md.addEventListener('click',()=>{ acts.remove(); const mo=document.createElement('div'); mo.className='text-center text-[11px] font-bold mt-2 py-1.5 rounded'; mo.style.cssText='color:#8A5A12;background:#F6E6CB'; mo.textContent='✏️ MODIFIED — Owner will call customer'; oc.appendChild(mo); setTimeout(()=>{ playReceiveSound(); addBotBubble('Our team reviewed your order and would like to discuss a few details before confirming. You\'ll receive a call within 15 minutes.\n\nRef: '+quote.lead_id); },1000); });
+      acts.append(ap,md,rj); oc.appendChild(acts); oa.appendChild(oc);
+      const wrap=document.createElement('div'); wrap.className='flex justify-start mb-0.5'; const bub=document.createElement('div'); bub.className='chat-bubble wa-bubble-in max-w-[92%] rounded-lg rounded-tl-none px-2.5 py-2 text-[13px]'; bub.style.cssText='background:#FDF3F1;border-left:3px solid var(--alert);box-shadow:0 1px 1px rgba(0,0,0,.1)'; bub.appendChild(oa); const meta=document.createElement('div'); meta.className='text-right mt-0.5'; const tm=document.createElement('span'); tm.className='text-[10px]'; tm.style.color='#8a7066'; tm.textContent=formatTime()+' • Owner Dashboard'; meta.appendChild(tm); bub.appendChild(meta); wrap.appendChild(bub); document.getElementById('wa-chat').appendChild(wrap); smoothScroll(document.getElementById('wa-chat'));
+      incrementNotifBadge('dashboard'); incrementNotifBadge('leads');
+    },2000);
+  },800);
+}
+
+function finalConfirmToCustomer(quote, orderId, deliveryStr, deliveryLocation){
+  const content=document.createElement('div');
+  const tag=document.createElement('span'); tag.className='inline-block text-white text-[9px] px-1.5 py-0.5 rounded font-semibold mb-1.5'; tag.style.background='#1C7A55'; tag.textContent='✅ ORDER CONFIRMED'; content.appendChild(tag);
+  const oc=document.createElement('div'); oc.className='rounded-lg p-3 my-1.5'; oc.style.cssText='background:#F0FBF4;border:1px solid #BFE6CC';
+  const t=document.createElement('div'); t.className='font-bold text-[13px] border-b pb-1.5 mb-2 text-center'; t.style.cssText='color:#14503A;border-color:#CFEBD8'; t.textContent='🎉 Order Approved & Confirmed!'; oc.appendChild(t);
+  [['Order ID',orderId],['Product',quote.product+' x '+quote.quantity+' '+quote.unit],['Total',inr(quote.total)+' (incl. GST)'],['Delivery To',deliveryLocation||'Standard'],['Est. Delivery',deliveryStr],['Status','✅ Approved by Owner']].forEach(([l,v])=>{ const r=document.createElement('div'); r.className='flex justify-between text-[11px] py-0.5'; const a=document.createElement('span'); a.style.color='#667781'; a.textContent=l; const b=document.createElement('span'); b.className='font-semibold'; b.style.color=(l==='Order ID'||l==='Total'||l==='Status'?'#14503A':'#111'); b.textContent=v; r.append(a,b); oc.appendChild(r); }); content.appendChild(oc);
+  addBotBubbleElement(content);
+  updateLead(quote.lead_id,{status:'converted',quote_amount:quote.total});
+  // ── Generate the GST tax invoice as the final step ──
+  showTypingIndicator();
+  setTimeout(()=>{ hideTypingIndicator(); generateInvoice(quote,orderId,deliveryStr,deliveryLocation); },1400);
+}
+
+function generateInvoice(quote, orderId, deliveryStr, deliveryLocation){
+  playReceiveSound();
+  const biz=RATE_CARD.business_info;
+  const invNo='INV-CP-2026-'+String(orderId).replace(/\D/g,'').slice(-4).padStart(4,'0');
+  const taxable=quote.subtotal;
+  const cgst=Math.round(taxable*0.09), sgst=Math.round(taxable*0.09), grand=taxable+cgst+sgst;
+  const unitShown=quote.discount_pct>0?quote.discounted_price:quote.unit_price;
+  const invDate=new Date().toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'});
+
+  const content=document.createElement('div');
+  const tag=document.createElement('span'); tag.className='inline-block text-white text-[9px] px-1.5 py-0.5 rounded font-semibold mb-1.5'; tag.style.background='#14503A'; tag.textContent='🧾 GST TAX INVOICE'; content.appendChild(tag);
+
+  const inv=document.createElement('div'); inv.className='rounded-lg overflow-hidden my-1.5'; inv.style.cssText='background:#FFFDF8;border:1px solid #E6D9C2';
+  // header strip
+  const strip=document.createElement('div'); strip.className='px-3 py-2'; strip.style.background='#14503A';
+  const st1=document.createElement('div'); st1.className='flex items-center justify-between'; const sname=document.createElement('div'); sname.style.cssText="font-family:'Fraunces',serif;font-weight:600;font-size:14px;color:#FBF6EC"; sname.textContent=biz.name; const sinv=document.createElement('div'); sinv.className='text-right'; const sil=document.createElement('div'); sil.style.cssText='font-size:8px;color:#BFD8CC;text-transform:uppercase;letter-spacing:.05em'; sil.textContent='Tax Invoice'; const siv=document.createElement('div'); siv.style.cssText='font-size:10px;color:#FBF6EC;font-weight:700'; siv.textContent=invNo; sinv.append(sil,siv); st1.append(sname,sinv); strip.appendChild(st1);
+  const sadd=document.createElement('div'); sadd.style.cssText='font-size:8px;color:#CFE0D6;margin-top:2px;line-height:1.3'; sadd.textContent=biz.address; strip.appendChild(sadd);
+  const sgstin=document.createElement('div'); sgstin.style.cssText='font-size:8px;color:#EBD9A8;margin-top:2px;font-weight:600'; sgstin.textContent='GSTIN: '+biz.gstin+'  ·  '+biz.phones[0]; strip.appendChild(sgstin);
+  inv.appendChild(strip);
+
+  const body=document.createElement('div'); body.className='px-3 py-2.5';
+  // bill-to row
+  const meta=document.createElement('div'); meta.className='flex justify-between mb-2';
+  const bt=document.createElement('div'); const btl=document.createElement('div'); btl.style.cssText='font-size:8px;color:#938771;text-transform:uppercase'; btl.textContent='Bill To'; const btn=document.createElement('div'); btn.style.cssText='font-size:11px;color:#2A1B06;font-weight:700'; btn.textContent=waCustomer.name||'Customer'; const btp=document.createElement('div'); btp.style.cssText='font-size:9px;color:#5E5443'; btp.textContent=waCustomer.phone||''; bt.append(btl,btn,btp);
+  const dt=document.createElement('div'); dt.className='text-right'; const dl=document.createElement('div'); dl.style.cssText='font-size:8px;color:#938771;text-transform:uppercase'; dl.textContent='Date · Order'; const dv=document.createElement('div'); dv.style.cssText='font-size:10px;color:#2A1B06;font-weight:600'; dv.textContent=invDate; const dov=document.createElement('div'); dov.style.cssText='font-size:9px;color:#5E5443'; dov.textContent=orderId; dt.append(dl,dv,dov); meta.append(bt,dt); body.appendChild(meta);
+  // line item table
+  const tbl=document.createElement('div'); tbl.style.cssText='border:1px solid #EFE6D5;border-radius:6px;overflow:hidden';
+  const th=document.createElement('div'); th.style.cssText='display:grid;grid-template-columns:1fr auto auto;gap:6px;background:#F4EADA;padding:4px 8px;font-size:8px;color:#5E5443;text-transform:uppercase;font-weight:700'; ['Item','Qty × Rate','Amount'].forEach((x,i)=>{ const c=document.createElement('div'); if(i>0) c.style.textAlign='right'; c.textContent=x; th.appendChild(c); }); tbl.appendChild(th);
+  const trow=document.createElement('div'); trow.style.cssText='display:grid;grid-template-columns:1fr auto auto;gap:6px;padding:6px 8px;font-size:10px;color:#2A1B06;align-items:center';
+  const ic=document.createElement('div'); const inm=document.createElement('div'); inm.style.fontWeight='600'; inm.textContent=quote.product; const isub=document.createElement('div'); isub.style.cssText='font-size:8px;color:#938771'; isub.textContent=quote.category+(quote.discount_pct>0?(' · '+quote.discount_pct+'% bulk disc.'):''); ic.append(inm,isub);
+  const qc=document.createElement('div'); qc.style.cssText='text-align:right;white-space:nowrap'; qc.textContent=quote.quantity+' × '+unitShown;
+  const ac=document.createElement('div'); ac.style.cssText='text-align:right;font-weight:600'; ac.textContent=inr(taxable);
+  trow.append(ic,qc,ac); tbl.appendChild(trow); body.appendChild(tbl);
+  // totals
+  const tot=document.createElement('div'); tot.style.cssText='margin-top:8px';
+  const line=(l,v,strong)=>{ const r=document.createElement('div'); r.style.cssText='display:flex;justify-content:space-between;font-size:'+(strong?'13px':'10px')+';padding:2px 0;'+(strong?'':'color:#5E5443'); const a=document.createElement('span'); a.textContent=l; const b=document.createElement('span'); b.textContent=v; if(strong){ a.style.cssText="font-family:'Fraunces',serif;font-weight:600;color:#14503A"; b.style.cssText="font-family:'Fraunces',serif;font-weight:700;color:#14503A"; } else { b.style.color='#2A1B06'; b.style.fontWeight='500'; } r.append(a,b); return r; };
+  tot.appendChild(line('Taxable Value',inr(taxable)));
+  tot.appendChild(line('CGST @ 9%',inr(cgst)));
+  tot.appendChild(line('SGST @ 9%',inr(sgst)));
+  const hr=document.createElement('div'); hr.style.cssText='border-top:1px dashed #D8C6A6;margin:4px 0'; tot.appendChild(hr);
+  tot.appendChild(line('Amount Payable',inr(grand),true)); body.appendChild(tot);
+  inv.appendChild(body);
+  content.appendChild(inv);
+
+  // payment CTAs (inert)
+  const cta=document.createElement('div'); cta.className='flex gap-1.5 mt-2';
+  const pay=document.createElement('button'); pay.className='flex-1 text-white py-2 rounded-lg text-[11px] font-bold'; pay.style.background='var(--marigold)'; pay.textContent='💳 Pay '+inr(grand)+' · UPI'; pay.addEventListener('click',()=>{ addSentBubble('Paying via UPI…'); showTypingIndicator(); setTimeout(()=>{ hideTypingIndicator(); playReceiveSound(); const c=document.createElement('div'); const tg=document.createElement('span'); tg.className='inline-block text-white text-[9px] px-1.5 py-0.5 rounded font-semibold mb-1'; tg.style.background='#1C7A55'; tg.textContent='💰 PAYMENT RECEIVED'; c.appendChild(tg); c.appendChild(document.createElement('br')); const m=document.createElement('span'); m.textContent='Payment of '+inr(grand)+' received. 50% advance confirmed — production starts now. Delivery by '+deliveryStr+'. Thank you! 🙏'; c.appendChild(m); addBotBubbleElement(c); },1000); });
+  const dl2=document.createElement('button'); dl2.className='flex-1 bg-white border py-2 rounded-lg text-[11px] font-semibold'; dl2.style.cssText='border-color:#E6D9C2;color:#14503A'; dl2.textContent='⬇ Download PDF';
+  cta.append(pay,dl2); content.appendChild(cta);
+  const note=document.createElement('div'); note.className='text-[9px] mt-1.5'; note.style.color='#8a9299'; note.textContent='This is a computer-generated GST invoice. 50% advance to begin production. Ref: '+quote.lead_id; content.appendChild(note);
+  addBotBubbleElement(content,true);
+}
+
+// ── Email tab ──
+function initEmail(){
+  const el=document.getElementById('email-content'); if(el.children.length>0) return;
+  const wrap=document.createElement('div'); wrap.className='max-w-2xl mx-auto';
+  const card=document.createElement('div'); card.className='bg-white rounded-xl border overflow-hidden'; card.style.cssText='border:1px solid var(--line);box-shadow:0 1px 2px rgba(42,27,6,.05)';
+  const hd=document.createElement('div'); hd.className='border-b px-5 py-3 flex items-center gap-2'; hd.style.cssText='background:#E9EFE9;border-color:var(--line)'; const hi=document.createElement('span'); hi.className='text-lg'; hi.textContent='✉️'; const ht=document.createElement('h3'); ht.className='font-semibold text-sm'; ht.style.color='var(--ink)'; ht.textContent='Email Automation Simulator'; const hb=document.createElement('span'); hb.className='ml-auto text-xs text-white px-2 py-0.5 rounded-full'; hb.style.background='var(--forest)'; hb.textContent='AUTO-REPLY ON'; hd.append(hi,ht,hb); card.appendChild(hd);
+  const form=document.createElement('div'); form.className='p-5 space-y-4';
+  const r1=document.createElement('div'); r1.className='grid grid-cols-2 gap-3';
+  [['em-from','From Email','client@company.com'],['em-name','Customer Name','Rajesh Mehta']].forEach(([id,label,val])=>{ const d=document.createElement('div'); const l=document.createElement('label'); l.className='text-xs font-medium'; l.style.color='var(--muted)'; l.textContent=label; const i=document.createElement('input'); i.id=id; i.className='w-full mt-1 px-3 py-2 border rounded-lg text-sm'; i.style.cssText='border-color:var(--line);background:#fff'; i.value=val; d.append(l,i); r1.appendChild(d); }); form.appendChild(r1);
+  const sd=document.createElement('div'); const sl=document.createElement('label'); sl.className='text-xs font-medium'; sl.style.color='var(--muted)'; sl.textContent='Subject'; const si=document.createElement('input'); si.id='em-subject'; si.className='w-full mt-1 px-3 py-2 border rounded-lg text-sm'; si.style.cssText='border-color:var(--line);background:#fff'; si.value='Need 200 branded t-shirts for company event'; sd.append(sl,si); form.appendChild(sd);
+  const bd=document.createElement('div'); const bl=document.createElement('label'); bl.className='text-xs font-medium'; bl.style.color='var(--muted)'; bl.textContent='Email Body'; const bt=document.createElement('textarea'); bt.id='em-body'; bt.rows=4; bt.className='w-full mt-1 px-3 py-2 border rounded-lg text-sm'; bt.style.cssText='border-color:var(--line);background:#fff'; bt.value='Hi, we need 200 round neck cotton t-shirts with our company logo for an annual event. Please share options and pricing. Budget around Rs 60,000. Needed in 2 weeks.'; bd.append(bl,bt); form.appendChild(bd);
+  const btn=document.createElement('button'); btn.className='w-full text-white py-2.5 rounded-lg font-semibold text-sm'; btn.style.background='var(--forest)'; btn.textContent='✉️ Simulate Incoming Email'; btn.addEventListener('click',sendEmail); form.appendChild(btn);
+  card.appendChild(form); wrap.appendChild(card);
+  const resp=document.createElement('div'); resp.id='email-response'; resp.className='mt-4 hidden'; wrap.appendChild(resp); el.appendChild(wrap);
+}
+function sendEmail(){
+  const from=document.getElementById('em-from').value, name=document.getElementById('em-name').value, subject=document.getElementById('em-subject').value, body=document.getElementById('em-body').value;
+  const res=apiChat(subject+' '+body,'email',name,from);
+  incrementNotifBadge('dashboard'); incrementNotifBadge('leads');
+  const rd=document.getElementById('email-response'); rd.textContent=''; rd.classList.remove('hidden');
+  const box=document.createElement('div'); box.className='rounded-xl p-4 mb-3'; box.style.cssText='background:#EEF3E4;border:1px solid #CBE0C0'; const bg=document.createElement('span'); bg.className='text-white text-[10px] px-2 py-0.5 rounded font-bold'; bg.style.background='var(--forest)'; bg.textContent='AUTO-REPLY SENT IN 30 SECONDS'; box.appendChild(bg);
+  const ac=document.createElement('div'); ac.className='bg-white rounded-lg border p-4 text-sm leading-relaxed mt-2'; ac.style.cssText='border-color:var(--line);color:var(--ink)';
+  ['To: '+esc(from),'Subject: Re: '+esc(subject),'','Thank you for reaching out to CustomPrintz!','','Reference: '+res.lead_id,'','We have received your enquiry for '+esc(res.category)+'. Our team will share a detailed quote within 2 hours.','','Meanwhile, see our work: customprintz.in','','— CustomPrintz Team'].forEach(line=>{ if(line===''){ ac.appendChild(document.createElement('br')); } else { const p=document.createElement('div'); p.textContent=line; if(/^(Reference:|To:|Subject:)/.test(line)) p.style.fontWeight='600'; ac.appendChild(p); } }); box.appendChild(ac); rd.appendChild(box);
+  const lb=document.createElement('div'); lb.className='rounded-xl p-4'; lb.style.cssText='background:var(--warm);border:1px solid #E7C489'; const lbg=document.createElement('span'); lbg.className='text-white text-[10px] px-2 py-0.5 rounded font-bold'; lbg.style.background='var(--marigold)'; lbg.textContent='LEAD CREATED'; const li=document.createElement('p'); li.className='text-sm mt-1'; li.style.color='var(--marigold-dark)'; li.textContent='Lead '+res.lead_id+' | Channel: Email | Category: '+res.category+' | Status: Auto-acknowledged'; lb.append(lbg,li); rd.appendChild(lb);
+}
+
+// ── Calls tab ──
+function initCalls(){
+  const el=document.getElementById('calls-content'); if(el.children.length>0) return;
+  const wrap=document.createElement('div'); wrap.className='max-w-lg mx-auto';
+  const card=document.createElement('div'); card.className='bg-white rounded-xl border overflow-hidden'; card.style.cssText='border:1px solid var(--line);box-shadow:0 1px 2px rgba(42,27,6,.05)';
+  const hd=document.createElement('div'); hd.className='border-b px-5 py-3 flex items-center gap-2'; hd.style.cssText='background:#F0EAD9;border-color:var(--line)'; const hi=document.createElement('span'); hi.className='text-lg'; hi.textContent='📞'; const ht=document.createElement('h3'); ht.className='font-semibold text-sm'; ht.style.color='var(--ink)'; ht.textContent='Call Tracking Simulator'; hd.append(hi,ht); card.appendChild(hd);
+  const form=document.createElement('div'); form.className='p-5 space-y-4'; const row=document.createElement('div'); row.className='grid grid-cols-2 gap-3';
+  [['call-number','Caller Number','+91 98765 43210'],['call-name','Caller Name','']].forEach(([id,label,val])=>{ const d=document.createElement('div'); const l=document.createElement('label'); l.className='text-xs font-medium'; l.style.color='var(--muted)'; l.textContent=label; const i=document.createElement('input'); i.id=id; i.className='w-full mt-1 px-3 py-2 border rounded-lg text-sm'; i.style.cssText='border-color:var(--line);background:#fff'; i.value=val; i.placeholder=id==='call-name'?'Unknown':''; d.append(l,i); row.appendChild(d); }); form.appendChild(row);
+  const btn=document.createElement('button'); btn.className='w-full text-white py-2.5 rounded-lg font-semibold text-sm'; btn.style.background='var(--olive)'; btn.textContent='📞 Simulate Missed Call'; btn.addEventListener('click',simCall); form.appendChild(btn); card.appendChild(form); wrap.appendChild(card);
+  const resp=document.createElement('div'); resp.id='call-response'; resp.className='mt-4 hidden'; wrap.appendChild(resp); el.appendChild(wrap);
+}
+function simCall(){
+  const number=document.getElementById('call-number').value, name=document.getElementById('call-name').value||'Unknown Caller';
+  const res=apiChat('Missed call','phone',name,number);
+  incrementNotifBadge('dashboard'); incrementNotifBadge('leads');
+  const rd=document.getElementById('call-response'); rd.textContent=''; rd.classList.remove('hidden');
+  const mb=document.createElement('div'); mb.className='rounded-xl p-4 mb-3'; mb.style.cssText='background:#F6E7E2;border:1px solid #E4C4BC'; const mt=document.createElement('p'); mt.className='text-sm font-semibold'; mt.style.color='#8A2A22'; mt.textContent='Missed Call Detected'; const mi=document.createElement('p'); mi.className='text-xs mt-1'; mi.style.color='#8A2A22'; mi.textContent='From: '+esc(number)+' ('+esc(name)+') at '+new Date().toLocaleTimeString('en-IN'); mb.append(mt,mi); rd.appendChild(mb);
+  const wb=document.createElement('div'); wb.className='rounded-xl p-4 mb-3'; wb.style.cssText='background:#EEF3E4;border:1px solid #CBE0C0'; const wbg=document.createElement('span'); wbg.className='text-white text-[10px] px-2 py-0.5 rounded font-bold'; wbg.style.background='var(--wa)'; wbg.textContent='AUTO-WHATSAPP SENT IN 60 SECONDS'; const wm=document.createElement('div'); wm.className='wa-wallpaper rounded-lg p-3 mt-2'; const wbub=document.createElement('div'); wbub.className='wa-bubble-in max-w-[85%] bg-white rounded-lg rounded-tl-none p-2.5 text-xs leading-relaxed'; wbub.style.cssText='color:#111b21;box-shadow:0 1px 1px rgba(0,0,0,.13)'; wbub.textContent='Hi! We noticed you tried to call CustomPrintz. Sorry we missed it! How can we help? Reply with your requirement or choose: T-Shirts | Polos | Hoodies | Corporate Gifts'; wm.appendChild(wbub); wb.append(wbg,wm); rd.appendChild(wb);
+  const lb=document.createElement('div'); lb.className='rounded-xl p-4'; lb.style.cssText='background:var(--warm);border:1px solid #E7C489'; const lbg=document.createElement('span'); lbg.className='text-white text-[10px] px-2 py-0.5 rounded font-bold'; lbg.style.background='var(--marigold)'; lbg.textContent='LEAD CREATED FROM MISSED CALL'; const li=document.createElement('p'); li.className='text-sm mt-1'; li.style.color='var(--marigold-dark)'; li.textContent='Lead '+res.lead_id+' | Channel: Phone | Auto-WhatsApp sent to '+esc(number); lb.append(lbg,li); rd.appendChild(lb);
+}
+
+// ── Leads tab ──
+function loadLeads(){
+  const rows=apiLeads(); const el=document.getElementById('leads-content'); el.textContent='';
+  const card=document.createElement('div'); card.className='bg-white rounded-xl border overflow-hidden'; card.style.cssText='border:1px solid var(--line);box-shadow:0 1px 2px rgba(42,27,6,.05)';
+  const hd=document.createElement('div'); hd.className='px-5 py-3 border-b flex items-center justify-between'; hd.style.borderColor='var(--line)'; const t=document.createElement('h3'); t.className='font-bold text-sm'; t.style.color='var(--ink)'; t.textContent='All Leads — Complete Lifecycle ('+rows.length+' total)'; hd.appendChild(t); card.appendChild(hd);
+  const tw=document.createElement('div'); tw.className='overflow-x-auto'; const table=document.createElement('table'); table.className='w-full text-xs';
+  const thead=document.createElement('thead'); thead.className='uppercase'; thead.style.cssText='background:var(--warm);color:var(--muted)'; const hr=document.createElement('tr');
+  ['ID','Ch','Customer','Product','Custom?','Status','Resp','Quote','Time'].forEach(h=>{ const th=document.createElement('th'); th.className='px-3 py-2 text-left'; th.textContent=h; hr.appendChild(th); }); thead.appendChild(hr); table.appendChild(thead);
+  const tbody=document.createElement('tbody');
+  const chLabels={whatsapp:'WA',email:'Email',phone:'Phone'};
+  rows.forEach(r=>{ const tr=document.createElement('tr'); tr.style.borderTop='1px solid var(--line)';
+    const cells=[{t:r.id,c:'font-mono font-bold',s:'color:var(--marigold-dark)'},{t:chLabels[r.channel]||r.channel},{t:(r.customer_name||'-')},{t:r.product_category||'-'},{t:r.is_custom?'CUSTOM':'Catalog',s:r.is_custom?'color:var(--marigold-dark);font-weight:700':'color:var(--forest)'},{t:(r.status||'').replace('_',' '),badge:true},{t:r.response_time_sec+'s'},{t:r.quote_amount?inr(r.quote_amount):'-',c:'font-medium'},{t:r.created_at?new Date(r.created_at).toLocaleDateString('en-IN',{day:'2-digit',month:'short'}):'',s:'color:var(--muted)'}];
+    cells.forEach(cell=>{ const td=document.createElement('td'); td.className='px-3 py-2 '+(cell.c||''); if(cell.badge){ const b=document.createElement('span'); b.className='px-2 py-0.5 rounded-full text-[10px] font-bold'; b.style.cssText=STATUS_STYLES[r.status]||''; b.textContent=cell.t; td.appendChild(b); } else { const s=document.createElement('span'); if(cell.s) s.style.cssText=cell.s; s.textContent=cell.t; td.appendChild(s); } tr.appendChild(td); });
+    tbody.appendChild(tr);
+  });
+  table.appendChild(tbody); tw.appendChild(table); card.appendChild(tw); el.appendChild(card);
+}
+
+// ── Init ──
+loadDashboard();
+</script>
+</body>
+</html>
